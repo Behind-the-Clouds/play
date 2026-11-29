@@ -1,12 +1,12 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
-import { type Config, type Pool, availablePenaltyPool, boardPoolRules, cellLabels, defaults, draw, hasOptions, makeBoard, planMove, validateConfig, weightedPick } from './engine';
-import { BoardView, DrawCard, EncounterDialog, drawInProgress, type Board, type BoardPhase, type CardDraw, type DrawState, type Encounter, type ResultReader } from './GameViews';
+import { type Config, type Pool, availablePenaltyPools, boardPoolRules, cellLabels, defaults, draw, hasOptions, isPenaltyPool, makeBoard, planMove, validateConfig, weightedPick } from './engine';
+import { BoardView, DrawCard, EncounterDialog, drawInProgress, type Board, type BoardPhase, type CardDraw, type DrawState, type Encounter, type PenaltyDraw, type ResultReader } from './GameViews';
 import { DICE_ROLL_MS, DICE_PAUSE_MS, BONUS_PAUSE_MS, animateWalk, useAnimationWait, useReducedMotion } from './motion';
 import { ConfigEditor, type SettingsTab } from './ConfigEditor';
 import { Icon } from './Icons';
 import { drawStages, spokenDraw, type DrawStage } from './drawStages';
-import { isChallengePool, penaltyPoolId } from './presetPools';
+import { isChallengePool } from './presetPools';
 import { renderRoleNames } from './roles';
 import { useHearts } from './hearts';
 import { useGameAudio } from './gameAudio';
@@ -52,8 +52,10 @@ function App(){
     else burstAt(target, 5);
   }
   const activePool=config.pools.find(p=>p.id===selectedPool);
-  const standalonePenaltyPool=activePool&&availablePenaltyPool(config.pools,activePool.id);
-  const boardPenaltyPool=encounter&&board&&availablePenaltyPool(board.config.pools,encounter.pool.id);
+  const standalonePenaltyPools = activePool ? availablePenaltyPools(config, activePool.id) : [];
+  const boardPenaltyPools = encounter && board ? availablePenaltyPools(board.config, encounter.pool.id) : [];
+  const standaloneIsPenalty = Boolean(activePool && isPenaltyPool(config, activePool.id));
+  const encounterIsPenalty = Boolean(encounter && board && isPenaltyPool(board.config, encounter.pool.id));
   const busy=boardPhase!=='idle'||Object.values(draws).some(s=>drawInProgress(s.draw)||drawInProgress(s.penalty));
   const isBoard=screen==='board'||screen==='board-setup';
   const title=screen==='home'?'选择玩法':screen==='pools'?'选择卡池':screen==='draw'?activePool?.name??'随机抽卡':screen==='board-setup'?'选择旅程':'飞行棋';
@@ -82,29 +84,33 @@ function App(){
     if (!option) { setNotice(`「${pool.name}」没有启用且权重大于 0 的选项。`); return; }
     drawing.current = true;
     setNotice('');
-    const penaltyTrigger = pool.id !== penaltyPoolId && option.penaltyTrigger ? renderRoleNames(option.penaltyTrigger, config.roles) : undefined;
+    const isPenalty = isPenaltyPool(config, pool.id);
+    const penaltyTrigger = !isPenalty && option.penaltyTrigger ? renderRoleNames(option.penaltyTrigger, config.roles) : undefined;
     await reveal(drawStages(pool, option, config.roles), draw => setDraws(previous => ({ ...previous, [pool.id]: { draw, penaltyTrigger } })),
-      penaltyTrigger, pool.id === penaltyPoolId ? 'penalty' : 'reveal');
+      penaltyTrigger, isPenalty ? 'penalty' : 'reveal');
     drawing.current = false;
   }
-  async function drawPenalty(pool: Pool, update: (state: DrawState) => void) {
+  async function drawPenalty(pools: ReturnType<typeof availablePenaltyPools>, update: (state: PenaltyDraw) => void) {
     if (drawing.current) return null;
+    const selected = weightedPick(pools);
+    if (!selected) return null;
+    const { pool } = selected;
     const option = pick(pool);
     if (!option) return null;
     drawing.current = true;
     const stages = drawStages(pool, option, config.roles);
-    const completed = await reveal(stages, update, undefined, 'penalty');
+    const completed = await reveal(stages, state => update({ ...state, poolName: pool.name }), undefined, 'penalty');
     drawing.current = false;
-    return completed ? describeDraw(stages) : null;
+    return completed ? `${pool.name} · ${describeDraw(stages)}` : null;
   }
   function drawStandalonePenalty(poolId: string) {
     const result = draws[poolId];
-    if (!standalonePenaltyPool || result?.draw.phase !== 'revealed' || result.penalty) return;
-    void drawPenalty(standalonePenaltyPool, penalty => setDraws(previous => ({ ...previous, [poolId]: { ...previous[poolId], penalty } })));
+    if (result?.draw.phase !== 'revealed' || result.penalty) return;
+    void drawPenalty(standalonePenaltyPools, penalty => setDraws(previous => ({ ...previous, [poolId]: { ...previous[poolId], penalty } })));
   }
   async function drawEncounterPenalty() {
-    if (!boardPenaltyPool || encounter?.draw.phase !== 'revealed' || encounter.penalty) return;
-    const result = await drawPenalty(boardPenaltyPool, penalty => setEncounter(previous => previous && { ...previous, penalty }));
+    if (encounter?.draw.phase !== 'revealed' || encounter.penalty) return;
+    const result = await drawPenalty(boardPenaltyPools, penalty => setEncounter(previous => previous && { ...previous, penalty }));
     if (result) setBoard(previous => previous && { ...previous, log: [`${previous.log[0]} · 惩罚：${result}`, ...previous.log.slice(1)] });
   }
   function back(){if(busy)return;sound.stopSpeech();setNotice('');setScreen(screen==='draw'?'pools':screen==='board'?'board-setup':'home');}
@@ -125,7 +131,7 @@ function App(){
   async function roll(){
     if(!board||rolling.current||encounter||board.position===board.length-1)return;
     rolling.current=true;setNotice('');sound.stopSpeech();setBoardPhase('paused');
-    await sound.play('dice',config.audio).catch(()=>{});
+    await Promise.race([sound.play('dice',config.audio,false,250).catch(()=>{}), wait(250)]);
     const dice=Math.floor(Math.random()*6)+1,plan=planMove(board,dice),turns=board.turns+1;
     // Set the selected face while it is already tumbling; stopping never corrects the result face.
     setBoardPhase('rolling');setBoard(b=>b?{...b,dice,event:null,message:'掷骰子'}:b);
@@ -145,10 +151,11 @@ function App(){
       if(pool&&option){
         const stages = drawStages(pool, option, config.roles);
         const result = describeDraw(stages);
-        const penaltyTrigger = pool.id !== penaltyPoolId && option.penaltyTrigger ? renderRoleNames(option.penaltyTrigger, config.roles) : undefined;
+        const isPenalty = isPenaltyPool(board.config, pool.id);
+        const penaltyTrigger = !isPenalty && option.penaltyTrigger ? renderRoleNames(option.penaltyTrigger, config.roles) : undefined;
         setBoard(b=>b?{...b,message:pool.name}:b);
         setEncounter({pool,viaChance,penaltyTrigger,draw:{phase:'shuffling',stage:stages[0],completed:[]}});setBoardPhase('drawing');
-        if(!await reveal(stages,state=>setEncounter(e=>e?{...e,draw:state}:e),penaltyTrigger,pool.id===penaltyPoolId?'penalty':'reveal'))return;
+        if(!await reveal(stages,state=>setEncounter(e=>e?{...e,draw:state}:e),penaltyTrigger,isPenalty?'penalty':'reveal'))return;
         finishTurn(pool.name,`${detail}${viaChance?'机会 · ':''}${pool.name}：${result}`,plan.position,dice,turns,result);
         setBoardPhase('encounter');return;
       }
@@ -167,13 +174,13 @@ function App(){
         {notice&&<div className="notice" role="status"><span>{notice}</span><button aria-label="关闭提示" onClick={()=>setNotice('')}>×</button></div>}
         {screen==='home'&&<section className="mode-choices screen-enter" aria-label="选择玩法"><button className="mode-choice" onClick={()=>setScreen('pools')}><Icon value="ph:cards"/><strong>随机抽卡</strong><span>选择卡池，揭晓一张卡片</span></button><button className="mode-choice" onClick={()=>setScreen('board-setup')}><Icon value="ph:plane"/><strong>飞行棋</strong><span>掷骰前进，遇见随机卡片</span></button></section>}
         {screen==='pools'&&<section className="pool-choices" aria-label="选择卡池">{config.pools.map((pool,i)=><button key={pool.id} className="pool-choice" style={{'--entry-delay':`${i*75}ms`} as CSSProperties} onClick={()=>{setSelectedPool(pool.id);setNotice('');setScreen('draw');}}><Icon value={config.board.pools.find(r=>r.poolId===pool.id)?.icon??'ph:cards'}/><div><strong>{pool.name}</strong><span>{pool.options.filter(o=>o.enabled&&o.weight>0).length} 个可抽选项{!hasOptions(pool)?' · 请先设置':''}</span></div></button>)}</section>}
-        {screen==='draw'&&activePool&&<section className="single-draw screen-enter" key={activePool.id}><DrawCard pool={activePool} index={config.pools.indexOf(activePool)} state={draws[activePool.id]} reader={reader} onDraw={()=>void drawPool(activePool)} onPenalty={standalonePenaltyPool ? ()=>drawStandalonePenalty(activePool.id) : undefined}/><p className="draw-note">{isChallengePool(activePool.id) || activePool.id===penaltyPoolId ? '先约定玩法与边界。跳过或停止随时有效。' : '智能去重已开启'}</p></section>}
+        {screen==='draw'&&activePool&&<section className="single-draw screen-enter" key={activePool.id}><DrawCard pool={activePool} index={config.pools.indexOf(activePool)} state={draws[activePool.id]} reader={reader} isPenaltyPool={standaloneIsPenalty} onDraw={()=>void drawPool(activePool)} onPenalty={standalonePenaltyPools.length > 0 ? ()=>drawStandalonePenalty(activePool.id) : undefined}/><p className="draw-note">{isChallengePool(activePool.id) || standaloneIsPenalty ? '先约定玩法与边界。跳过或停止随时有效。' : '智能去重已开启'}</p></section>}
         {screen==='board-setup'&&<section className="board-setup screen-enter" aria-label="选择棋盘长度">{board&&<button className="resume-game outline" onClick={()=>setScreen('board')}>继续当前旅程 · 第 {board.position+1} 格</button>}<div className="length-choices">{[[20,'短途'],[35,'中途'],[50,'长途']].map(([length,name],i)=><button className="length-choice" key={length} style={{'--entry-delay':`${i*90}ms`} as CSSProperties} onClick={()=>startBoard(Number(length))}><strong>{name}</strong><span>{length} 格</span></button>)}</div></section>}
         {screen==='board'&&board&&<BoardView board={board} phase={boardPhase} onRoll={()=>void roll()} onNew={()=>setScreen('board-setup')}/>}
       </main>
     </div>
     {draft&&<ConfigEditor draft={draft} setDraft={setDraft} tab={settingsTab} setTab={tab=>{sound.stopSpeech();setSettingsTab(tab);}} onSave={save} onClose={closeSettings} onImport={importConfig} onExport={()=>downloadConfig(config,'夜航-配置.json')} onTemplate={()=>downloadConfig(defaults(),'夜航-配置模板.json')} onClearHistory={()=>{historyRef.current={};setHistory({});setNotice('近期抽取记录已清除。');}} notice={notice} sound={sound}/>}
-    {encounter&&<EncounterDialog encounter={encounter} onClose={closeEncounter} onPenalty={boardPenaltyPool ? ()=>void drawEncounterPenalty() : undefined} reader={reader}/>}
+    {encounter&&<EncounterDialog encounter={encounter} onClose={closeEncounter} onPenalty={boardPenaltyPools.length > 0 ? ()=>void drawEncounterPenalty() : undefined} isPenaltyPool={encounterIsPenalty} reader={reader}/>}
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);

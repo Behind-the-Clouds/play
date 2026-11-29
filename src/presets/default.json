@@ -1,0 +1,1892 @@
+{
+  "version": 9,
+  "pools": [
+    {
+      "id": "preset-sensory-play",
+      "name": "感官刺激",
+      "options": [
+        {
+          "id": "preset-sensory-play-v7-1",
+          "text": "被动方坐着闭眼。主动方在不同方向轻声念被动方的称呼，念完后由被动方指出声音来自哪里。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方连续两轮猜错了方向。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 5
+          },
+          "restrictions": [
+            "主动方只念一个字",
+            "被动方要先复述听到的声音"
+          ]
+        },
+        {
+          "id": "preset-sensory-play-v7-2",
+          "text": "主动方拿软布或棉片，轻触被动方同意的位置。被动方用一句话描述触感，再猜是哪一种。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方在两次猜测中都没认出材质。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-3",
+          "text": "主动方在被动方摊开的掌心写一个字。被动方猜出后，要把它放进一句俏皮话。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方猜错字，或想不出包含这个字的短句。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          },
+          "restrictions": [
+            "只用常见字",
+            "被动方先闭眼猜"
+          ]
+        },
+        {
+          "id": "preset-sensory-play-v7-4",
+          "text": "被动方闭眼坐好。主动方递来一件安全的日常小物，由被动方只靠触感辨认。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方问完一个是非问题，仍猜错了小物。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 5
+          },
+          "restrictions": [
+            "只使用一只手辨认",
+            "先描述形状再猜"
+          ]
+        },
+        {
+          "id": "preset-sensory-play-v7-5",
+          "text": "主动方和被动方在约定的距离内对视。主动方可用表情逗笑，被动方计时期间保持严肃。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方先笑场。",
+          "measure": {
+            "unit": "秒",
+            "min": 8,
+            "max": 20
+          },
+          "restrictions": [
+            "全程不用声音",
+            "主动方只能挑一次眉"
+          ]
+        },
+        {
+          "id": "preset-sensory-play-v7-6",
+          "text": "主动方按正常语速数数，并在其中一拍轻触被动方同意的手背。被动方猜是哪一拍。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方两次猜错了触碰发生的拍数。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-7",
+          "text": "主动方给两条不同颜色的布指定不同回应。每举出一条，被动方就快速回一句对应的暗语。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方在主动方只举一条时答错，或两条同时举起时抢答。",
+          "measure": {
+            "unit": "次",
+            "min": 3,
+            "max": 6
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-8",
+          "text": "主动方用杯子、纸张或布料做出短声。被动方听后猜发声的物件，主动方可以把顺序打乱。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方连续两次把发声物件猜反。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 5
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-9",
+          "text": "主动方把同一句俏皮话用两种音量说出来，其中一版夹进事先约好的暗号。被动方指出是哪一版。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方认错了含暗号的版本。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-10",
+          "text": "主动方反扣一张奖励纸和一张空白纸，让被动方从主动方的表情里找线索。被动方翻牌前先猜自己挑中了哪张。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方猜错了选中的纸条。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-11",
+          "text": "主动方按停一小段音乐时，被动方做事先约好的手势。主动方可以停顿手上的动作来干扰。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方听到音乐仍在播就提前做手势。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-12",
+          "text": "主动方和被动方约定两个手臂上的位置。被动方闭眼坐好，主动方在得到允许后择一轻触。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方连续两次猜错位置。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          },
+          "restrictions": [
+            "主动方用软布代替手指",
+            "主动方先给一句真假不明的提示"
+          ]
+        },
+        {
+          "id": "preset-sensory-play-v7-13",
+          "text": "主动方敲出一小段节奏，被动方听完用指尖复敲。主动方可以故意留一拍空白。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方听完放慢的一遍后，还是没有复现节奏。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-14",
+          "text": "主动方在桌面摆三件小物，只用声音和材质来描述其中一件。被动方边听边猜。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方用完一次改答案的机会，仍猜错了物件。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-15",
+          "text": "主动方和被动方先挑两个都认识的香味来源，由主动方藏好其中一个，被动方在自己觉得舒服的距离辨认。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方猜错香味，或没能说出一条判断线索。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-16",
+          "text": "主动方展示三样小物，让被动方看一会。被动方移开视线后，主动方调换两件，被动方说出被换的是哪两件。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方只认出一件，或把两件都猜错。",
+          "measure": {
+            "unit": "秒",
+            "min": 6,
+            "max": 15
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-17",
+          "text": "主动方用手挡住一张写好的奖励纸条，只露一小角。被动方每猜一次就多看一点，最后再揭晓。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方在纸条完全展开前没猜中奖励。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-18",
+          "text": "主动方用水杯或两件安全小道具敲出高、低两种声音，并给每种声音指定一个手势。被动方听声选手势。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方连续两次做出不对应的手势。",
+          "measure": {
+            "unit": "次",
+            "min": 3,
+            "max": 6
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-19",
+          "text": "主动方用约好的语气说「靠近」或「停住」，只在发对语气时才算真口令。被动方用点头表示执行。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方对假语气点头，或漏掉真口令。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 5
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-20",
+          "text": "主动方选一句话，从较近和较远的方向各说一遍。被动方闭眼听，判断哪一遍更近并说出依据。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方猜错了顺序。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-21",
+          "text": "主动方给被动方看一张颜色卡，再用另一张作干扰。被动方闭眼回想第一张卡的颜色和图案。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方把干扰卡的特征说成了第一张。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-22",
+          "text": "主动方给被动方听一小段熟悉的旋律，然后哼出一个故意改掉的音。被动方指出哪一段有变化。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方在提示后仍没发现改动。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-23",
+          "text": "主动方把沙沙声、轻敲声和翻纸声排成一组。被动方听完依次复述，主动方可以调换两种声音。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方漏掉一种声音，或连续两轮说错顺序。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-24",
+          "text": "主动方和被动方事先选好两句暗语，各自指定一个眼神信号。主动方交替给信号，被动方回应。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方回应了错误暗语，或在没有信号时抢答。",
+          "measure": {
+            "unit": "次",
+            "min": 3,
+            "max": 5
+          }
+        },
+        {
+          "id": "preset-sensory-play-v7-25",
+          "text": "主动方和被动方约好两种手势。主动方先规定哪一种是口令，再混着做两种手势。被动方只在看到真口令时用同样手势回应。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方跟了假手势，或漏掉真口令。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "preset-training",
+      "name": "角色扮演",
+      "options": [
+        {
+          "id": "preset-training-v7-1",
+          "text": "主动方当考官，从「靠近、停住、退开」里选口令。被动方听到完整口令后才用约定的手势回应。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方抢拍或回错了任意一道口令。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 5
+          },
+          "restrictions": [
+            "每条口令最多三个字",
+            "主动方有一轮重复前一个口令"
+          ]
+        },
+        {
+          "id": "preset-training-v7-2",
+          "text": "主动方扮演门卫，被动方带着一个临时身份来报到。主动方用两道问题试探，被动方要保持身份和暗号一致。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方叫错自己扮演的身份或前后说法矛盾。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-3",
+          "text": "主动方饰演礼仪老师，和被动方约好敲桌、报到、等第一句回应的顺序，再正式考一次。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方跳步，或在收到回复前继续。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-training-v7-4",
+          "text": "主动方给被动方一个侍者委托，例如把靠垫或水杯送到桌边。交付前要用称呼请示，交付后要报告。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方忘了请示、报告，或漏了事先说好的摆放要求。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-5",
+          "text": "主动方是私人俱乐部店主，被动方得用一句夸奖或俏皮话换一个虚构的小奖励。主动方先公布一个禁词。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方在出价时用了禁词。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-training-v7-6",
+          "text": "主动方扮演审查官，一本正经地检查一张虚构通行证。被动方要解释通行证上两条事先编好的奇怪信息。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方忘记任意一条信息，或把答法前后说反。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-7",
+          "text": "主动方扮演法官，给被动方念一个荒唐罪名。两人先约好免罚标准，例如让主动方笑出声，再由被动方申诉。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方的申诉没达到事前约好的标准。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          },
+          "restrictions": [
+            "申诉不能超过两句",
+            "必须包含约定的称呼"
+          ]
+        },
+        {
+          "id": "preset-training-v7-8",
+          "text": "主动方和被动方约好三条游戏规矩。被动方故意偷犯其中一条，主动方有一次机会指出是哪条。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "主动方准确指出了被动方选中的犯规。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-9",
+          "text": "主动方给被动方一张假罚单。被动方当场写一句申诉，目标是让主动方念完后笑出来。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "主动方念完仍保持严肃。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "id": "preset-training-v7-10",
+          "text": "主动方只允许被动方用问句闲聊，自己用简单问题引出陈述句。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方在时限内说出了一句陈述句。",
+          "measure": {
+            "unit": "秒",
+            "min": 20,
+            "max": 45
+          }
+        },
+        {
+          "id": "preset-training-v7-11",
+          "text": "被动方暗中写下一个普通词，扮演侦探引导主动方说出来。主动方知道有陷阱，可以用反问躲掉。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "到计时结束，主动方还没有说出纸上的词。",
+          "measure": {
+            "unit": "秒",
+            "min": 20,
+            "max": 45
+          }
+        },
+        {
+          "id": "preset-training-v7-12",
+          "text": "主动方交代一条有歧义的虚构口令，被动方故意按最字面的意思回应。主动方指出歧义后，被动方要想出第二种解释。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方想不出第二种能说得通的解释。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-13",
+          "text": "主动方挑一句约好的报到台词，故意拖长称呼的最后一个字。被动方必须等名字念全才答到。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方提前抢答，或用错了应答。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 5
+          }
+        },
+        {
+          "id": "preset-training-v7-14",
+          "text": "主动方和被动方事先约定一个正式结束口令。主动方饰演主持人，演一段容易被当作结束的假收尾。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方把假收尾当真，或忘了讨正式的结束口令。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-15",
+          "text": "主动方扮演商店老板，把同一句物品名称用三种语气说给被动方听。被动方只有听出约定的语气，才能用一句话还价。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方对错误语气开口，或说话时漏了约好的称呼。",
+          "measure": {
+            "unit": "次",
+            "min": 3,
+            "max": 5
+          }
+        },
+        {
+          "id": "preset-training-v7-16",
+          "text": "主动方扮演导演，报出一个情绪和一个小动作。被动方要在同一句台词里同时表现出两项要求。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方漏掉其中一项，并且一次重试后仍未补齐。",
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "id": "preset-training-v7-17",
+          "text": "被动方扮演保管员，记住主动方交来的三个虚构物件名称。主动方聊两句后，要求按交付顺序复述。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方漏掉任意一件或说错顺序。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-18",
+          "text": "主动方给被动方一个书面任务，例如把三件小物按顺序交还。指令分两次念，第二次只改动一个细节。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方仍照第一版执行，漏掉更正的细节。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-19",
+          "text": "主动方是谈判官，被动方先选一条让步底线，然后为一个虚构奖励讨价还价。主动方可以提出两次新条件。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方接受了自己事先写下的一条不可接受条件。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-20",
+          "text": "由主动方扮演面试官，被动方抽一个虚构身份来应聘。面试结束前，被动方要说出两句这个身份才会说的话。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方忘了身份设定，或两句台词没有具体区别。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-21",
+          "text": "两人各写一个虚构的犯规理由，由被动方混合纸条后抽一张照着演。主动方猜纸条是谁写的。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "主动方从表演里猜中了纸条的作者。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-22",
+          "text": "主动方临时发给被动方一个角色专用头衔。接下来用不同称呼轮流点名，被动方只回应新头衔。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方对旧称呼答到，或错过新头衔。",
+          "measure": {
+            "unit": "次",
+            "min": 3,
+            "max": 6
+          }
+        },
+        {
+          "id": "preset-training-v7-23",
+          "text": "主动方扮演巡查员，请被动方坐着当雕像。主动方用假检查口令和表情逗笑，被动方撑到时间结束。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方忍不住笑，或对事先约定的假口令作了回应。",
+          "measure": {
+            "unit": "秒",
+            "min": 10,
+            "max": 25
+          }
+        },
+        {
+          "id": "preset-training-v7-24",
+          "text": "被动方扮演主播，准备一条虚构抗议。主动方只用一个事先说好的词打岔，被动方要把整句台词说完。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方重来后仍漏掉自己选的关键词。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-training-v7-25",
+          "text": "主动方给被动方写一张角色内的密令，被动方看完后把它放下。主动方以闲聊试探，直到被动方听出真正的执行暗号。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方在暗号前抢答，或等到暗号重复后仍没回应。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "preset-couple",
+      "name": "情感升温",
+      "options": [
+        {
+          "id": "preset-couple-v7-1",
+          "text": "被动方说一件主动方最近做过、让被动方感动的小事，再说清为什么当时很受用。主动方听完复述重点。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "双方约好算作挑战时，被动方只给了笼统评价，没说出具体行动或自己的感受。"
+        },
+        {
+          "id": "preset-couple-v7-2",
+          "text": "被动方挑一件愿意分享的小摩擦，用「当时我感到……，我更希望……」讲完。主动方只复述听到的内容。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方自愿开始后，漏掉感受或期待其中一项。"
+        },
+        {
+          "id": "preset-couple-v7-3",
+          "text": "被动方回忆一次普通却想重过的约会，说出当时的一个场景和一个想重来的细节。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方没能给出地点、动作或对白中的任意一个具体细节。"
+        },
+        {
+          "id": "preset-couple-v7-4",
+          "text": "主动方和被动方各说一件最近被照顾到的小事。被动方要说明为什么那件事对自己重要。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方重复对方刚说过的事，或自己的例子缺少具体行动。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-couple-v7-5",
+          "text": "主动方给被动方一句具体的夸奖。被动方先准确复述哪里被注意到了，再给主动方一句回应。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方复述时漏掉原句里的那个具体行为。"
+        },
+        {
+          "id": "preset-couple-v7-6",
+          "text": "被动方分享一个最近感到被理解的瞬间，把主动方做的事和自己的反应连起来说。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方漏掉实际发生的细节，只说了一个抽象感受。"
+        },
+        {
+          "id": "preset-couple-v7-7",
+          "text": "两人各挑一个未来一周可以做的小约会。被动方给出活动、时间和地点，主动方只问一个补充问题。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方在补充回答后仍缺少时间、地点或活动之一。",
+          "measure": {
+            "unit": "分钟",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-couple-v7-8",
+          "text": "被动方说一种让自己觉得被爱的方式，给一个主动方明天就能做到的例子。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方只说了抽象期待，没能给出一个可执行的小动作。"
+        },
+        {
+          "id": "preset-couple-v7-9",
+          "text": "主动方说一个愿意保留的两人习惯。被动方再提一个不同的，并说出它的意义。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方重复同一个习惯，或没说出这个习惯为何重要。"
+        },
+        {
+          "id": "preset-couple-v7-10",
+          "text": "主动方挑两个虚构约会选项。被动方先猜主动方会选哪个，再说一句具体的理由，最后交换答案。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方猜错，且没能说出一条来自真实相处的线索。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-couple-v7-11",
+          "text": "被动方给主动方一句开头是「我注意到你」的夸奖，把话落到某一次确实发生的行为上。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方只给了外貌评价，或把同一句重复用了两次。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-couple-v7-12",
+          "text": "主动方和被动方假设只能给下次约会留下三样东西。被动方说自己的三个选择，每样配一个理由。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方少说一项，或有两项用了完全相同的理由。",
+          "measure": {
+            "unit": "分钟",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-couple-v7-13",
+          "text": "主动方说出最近想被照顾的一个场景。被动方从倾听、拥抱、一起想办法里猜主动方更想要哪种回应，主动方揭晓。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方听完一条提示后还是猜错。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "id": "preset-couple-v7-14",
+          "text": "被动方描述一个属于两人的小仪式。主动方追问「下次什么时候做」，被动方给出一个具体安排。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方说不出时间点，或安排里缺了主动方同意的参与方式。"
+        },
+        {
+          "id": "preset-couple-v7-15",
+          "text": "主动方先讲一段有共同回忆的简短故事，故意保留一个细节。被动方补全，并说出自己记住它的原因。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方补错了事先选好的细节，或没能说出原因。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-couple-v7-16",
+          "text": "被动方用三个词形容两人一次约会。主动方猜是哪一次，被动方不能直接说地名。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方用了不能说的地名，或在一次补充提示后仍让主动方无从猜测。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-couple-v7-17",
+          "text": "主动方选一件曾经得到过被动方帮助的小事。被动方猜主动方最在意哪个部分，再听主动方说答案。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方答错，且没给出一个具体的推测依据。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-couple-v7-18",
+          "text": "主动方说一个自己此刻的状态。被动方把它复述成一句「我听见你说……」，再问想得到什么回应。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方把自己的推断当成对方原话，或忘了问主动方想要的回应。"
+        },
+        {
+          "id": "preset-couple-v7-19",
+          "text": "被动方给主动方留一句未来遇到累的时候能用的暗号，并解释收到暗号后希望两人怎么做。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方只有暗号，没说出收到暗号后的具体安排。"
+        },
+        {
+          "id": "preset-couple-v7-20",
+          "text": "主动方和被动方各选一首歌。被动方说明其中一句歌词以外的旋律或情绪联想，以及它为什么适合两人。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方只报歌名，没有说出联想或选择理由。"
+        },
+        {
+          "id": "preset-couple-v7-21",
+          "text": "被动方从共享的一天里选一个小片段，让主动方从三条真假混合的线索里猜它。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方给出的三条线索互相冲突，或不小心直接说出答案。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-couple-v7-22",
+          "text": "主动方和被动方各写一个想从对方收到的短句。被动方猜主动方写的句子属于鼓励、感谢还是安慰，再互相揭晓。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方猜错类别，且说不出一条具体判断依据。",
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "id": "preset-couple-v7-23",
+          "text": "被动方想一个不花钱的小惊喜，给出准备时间和实现方式。主动方只能问一句「我需要配合什么」。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方答完后仍没给出可执行的动作或时间。"
+        },
+        {
+          "id": "preset-couple-v7-24",
+          "text": "主动方说一件接下来想和被动方一起完成的小事。被动方提出两个可行选项，双方从中挑一个。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方只提了一个选项，或两个选项其实没有差别。"
+        },
+        {
+          "id": "preset-couple-v7-25",
+          "text": "被动方说出今天想保留的一个瞬间，再给它起一个四字标题。主动方也起一个标题，最后互相解释。",
+          "weight": 1,
+          "enabled": true,
+          "penaltyTrigger": "被动方的标题和自己选的瞬间对不上，或解释时说不出一个具体画面。"
+        }
+      ]
+    },
+    {
+      "id": "preset-penalty-light",
+      "name": "惩罚（轻度）",
+      "options": [
+        {
+          "id": "penalty-light-01",
+          "text": "被动方戴上眼罩，保持指定姿势到计时结束。主动方需在旁陪同。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 1,
+            "max": 3
+          },
+          "restrictions": [
+            "双手背后",
+            "必须保持安静",
+            "结束后轻声致谢"
+          ]
+        },
+        {
+          "id": "penalty-light-02",
+          "text": "被动方戴上软质口塞或布条，只能用点头或手势回应，到计时结束。使用前确认呼吸顺畅。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 1,
+            "max": 3
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "跪姿完成",
+            "结束后亲吻主动方手背"
+          ]
+        },
+        {
+          "id": "penalty-light-03",
+          "text": "被动方被戴上轻软手铐或丝带束缚双手，完成一个简单指令。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 1,
+            "max": 3
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "必须用指定称呼请示",
+            "完成后保持姿势等待"
+          ]
+        },
+        {
+          "id": "penalty-light-04",
+          "text": "主动方用羽毛或指尖轻触被动方同意的部位，被动方保持静止并报出感受。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 1,
+            "max": 3
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "双手背后",
+            "必须轻声报感受"
+          ]
+        },
+        {
+          "id": "penalty-light-05",
+          "text": "主动方用冰块在事先同意的部位缓慢滑动一次来回。冰块持续移动。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "必须报出冷热感受",
+            "结束后致谢"
+          ]
+        },
+        {
+          "id": "penalty-light-06",
+          "text": "主动方对被动方同意部位进行轻柔徒手掌掴，被动方报数。力度事先约定偏轻。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 3,
+            "max": 6
+          },
+          "restrictions": [
+            "必须报数",
+            "打完后说谢谢",
+            "保持跪姿"
+          ]
+        },
+        {
+          "id": "penalty-light-07",
+          "text": "被动方罚跪到计时结束，期间可被要求做一个简单侍奉动作。膝盖下垫软物。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 1,
+            "max": 3
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "必须用指定称呼请示",
+            "结束后起身致谢"
+          ]
+        },
+        {
+          "id": "penalty-light-08",
+          "text": "主动方对被动方说三句事先约定可接受的轻贬低或调侃，被动方需重复其中一句。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 3
+          },
+          "restrictions": [
+            "跪姿接受",
+            "重复时使用指定称呼",
+            "结束后转为赞美"
+          ]
+        },
+        {
+          "id": "penalty-light-09",
+          "text": "被动方保持双臂轻举或靠墙短时间支撑。出现不适立即停止。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "秒",
+            "min": 15,
+            "max": 40
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "必须保持安静",
+            "放下后立即跪好"
+          ]
+        },
+        {
+          "id": "penalty-light-10",
+          "text": "被动方用第三人称简单描述自己刚才的表现，并请求原谅。结束后恢复正常自称。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 2
+          },
+          "restrictions": [
+            "跪姿完成",
+            "必须使用指定称呼",
+            "说完后等待评价"
+          ]
+        },
+        {
+          "id": "penalty-light-11",
+          "text": "被动方佩戴轻软项圈，被短距离牵引展示一个姿势。牵引力度轻柔。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 2
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "必须用指定称呼请示",
+            "结束后蹭腿或点头示好"
+          ]
+        },
+        {
+          "id": "penalty-light-12",
+          "text": "被动方在计时内禁止说话，只用点头摇头回应。安全信号随时有效。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 1,
+            "max": 3
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "跪姿完成",
+            "结束后立即恢复交流并确认状态"
+          ]
+        },
+        {
+          "id": "penalty-light-13",
+          "text": "主动方用软刷或丝绸轻扫被动方皮肤，被动方保持静止。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 1,
+            "max": 3
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "双手背后",
+            "扭动则重新计时"
+          ]
+        },
+        {
+          "id": "penalty-light-14",
+          "text": "被动方手写一句简短道歉或反省，写完后朗读。内容保持角色内。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 1,
+            "max": 1
+          },
+          "restrictions": [
+            "跪姿书写",
+            "朗读时使用指定称呼",
+            "写完双手呈上"
+          ]
+        },
+        {
+          "id": "penalty-light-15",
+          "text": "主动方对被动方进行简短口头提醒或轻训诫，被动方认真倾听并简短回应。结束后给予安抚。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 1,
+            "max": 2
+          },
+          "restrictions": [
+            "跪姿聆听",
+            "回应时使用指定称呼",
+            "结束后亲吻手背"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preset-penalty-medium",
+      "name": "惩罚（中度）",
+      "options": [
+        {
+          "id": "penalty-medium-01",
+          "text": "被动方同时戴上眼罩与口塞，保持指定姿势到计时结束。使用前确认呼吸与安全信号。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 3,
+            "max": 6
+          },
+          "restrictions": [
+            "双手被束缚",
+            "跪姿完成",
+            "加入轻柔温度刺激",
+            "结束后正式致谢"
+          ]
+        },
+        {
+          "id": "penalty-medium-02",
+          "text": "被动方被戴上手铐或脚镣，并在牵引下完成一段行走或姿态展示。钥匙随时可取。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "同时戴口塞",
+            "必须用指定称呼请示每一步",
+            "全程跪爬完成"
+          ]
+        },
+        {
+          "id": "penalty-medium-03",
+          "text": "主动方用晾衣夹或乳夹轻夹事先同意的部位，保持到计时结束。力度从轻开始，取下后安抚。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 2,
+            "max": 5
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "同时戴口塞",
+            "夹子数量增加",
+            "期间必须保持静止"
+          ]
+        },
+        {
+          "id": "penalty-medium-04",
+          "text": "主动方对被动方进行抓挠、轻划或轻咬，被动方保持姿势并报数。力度以不破皮为准。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 6,
+            "max": 12
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "双手被束缚",
+            "必须噤声只许报数",
+            "结束后亲吻主动方手背"
+          ]
+        },
+        {
+          "id": "penalty-medium-05",
+          "text": "主动方用冰块与暖气息交替刺激事先同意的部位，被动方蒙眼接受。冰块持续移动。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 2,
+            "max": 5
+          },
+          "restrictions": [
+            "双手被束缚",
+            "必须报出冷热变化",
+            "扭动则延长时间",
+            "结束后致谢"
+          ]
+        },
+        {
+          "id": "penalty-medium-06",
+          "text": "主动方使用拍条或轻软皮鞭进行拍打，被动方报数。工具安全检查，力度从轻开始可调整。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 8,
+            "max": 15
+          },
+          "restrictions": [
+            "必须噤声只许报数",
+            "同时蒙眼",
+            "每一下后说谢谢",
+            "同时被束缚"
+          ]
+        },
+        {
+          "id": "penalty-medium-07",
+          "text": "被动方罚跪并完成一套简短侍奉流程（请示、执行、报告）。膝盖下垫软物。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 3,
+            "max": 7
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "全程使用指定称呼",
+            "执行时噤声",
+            "报告后保持姿势等待评价"
+          ]
+        },
+        {
+          "id": "penalty-medium-08",
+          "text": "主动方对被动方进行言语羞辱（使用事先约定可接受词句），被动方需重复或回应。结束后转为赞美安抚。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 4,
+            "max": 8
+          },
+          "restrictions": [
+            "跪姿接受",
+            "同时蒙眼",
+            "每句后必须重复",
+            "使用指定称呼回应"
+          ]
+        },
+        {
+          "id": "penalty-medium-09",
+          "text": "被动方被物化，在指定时间内以物品身份完成一个服务动作。结束后恢复正常称呼。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 3,
+            "max": 6
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "同时被束缚",
+            "禁止使用「我」自称",
+            "服务时保持完全沉默"
+          ]
+        },
+        {
+          "id": "penalty-medium-10",
+          "text": "被动方进入动物扮演，用对应动作完成指令。动作以舒适安全为准。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 3,
+            "max": 6
+          },
+          "restrictions": [
+            "同时戴项圈牵引",
+            "禁止使用人类语言",
+            "必须四肢着地",
+            "完成后蹭腿示好"
+          ]
+        },
+        {
+          "id": "penalty-medium-11",
+          "text": "主动方进行正式口头训诫，被动方跪姿聆听并简短回应。内容保持角色内，结束后安抚。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 2,
+            "max": 4
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "回应必须使用指定称呼",
+            "训诫后亲吻手背",
+            "全程保持跪姿"
+          ]
+        },
+        {
+          "id": "penalty-medium-12",
+          "text": "被动方手持冰块或接受冰块滑动，同时保持指定姿势。冰块持续移动避免冻伤。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "秒",
+            "min": 30,
+            "max": 70
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "双手被束缚",
+            "必须报出感受",
+            "滴水不得擦拭"
+          ]
+        },
+        {
+          "id": "penalty-medium-13",
+          "text": "被动方充当人体家具（脚凳或靠垫），保持稳定姿势。姿势需可持续，可随时要求调整。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 3,
+            "max": 7
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "同时戴口塞",
+            "禁止发出声音",
+            "被使用时完全静止"
+          ]
+        },
+        {
+          "id": "penalty-medium-14",
+          "text": "被动方抄写约定句子或规则若干遍，字迹清晰。可分段完成。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 8,
+            "max": 15
+          },
+          "restrictions": [
+            "跪姿抄写",
+            "抄写时噤声",
+            "每页呈上请检",
+            "错字整页重抄"
+          ]
+        },
+        {
+          "id": "penalty-medium-15",
+          "text": "主动方用Wartenberg轮或轻刺工具在同意部位缓慢滚动。力度极轻，避开脆弱处。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 5,
+            "max": 10
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "双手被束缚",
+            "必须报数",
+            "结束后致谢"
+          ]
+        },
+        {
+          "id": "penalty-medium-16",
+          "text": "被动方在高潮控制下被带到边缘后停止，保持一段时间。结束后充分事后关怀。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 4
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "双手被束缚",
+            "必须报出接近程度",
+            "禁止求饶"
+          ]
+        },
+        {
+          "id": "penalty-medium-17",
+          "text": "被动方被要求保持沉默并跪姿等待，主动方可选择是否给予关注。结束后确认状态并安抚。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 3,
+            "max": 7
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "同时戴口塞",
+            "双手背后",
+            "被触碰时不得反应"
+          ]
+        },
+        {
+          "id": "penalty-medium-18",
+          "text": "使用低熔点安全蜡烛滴蜡，从安全高度滴落，被动方报数。避开脸部与破损皮肤。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 4,
+            "max": 8
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "双手被束缚",
+            "必须噤声只许报数",
+            "每滴后说谢谢"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preset-penalty-heavy",
+      "name": "惩罚（重度）",
+      "options": [
+        {
+          "id": "penalty-heavy-01",
+          "text": "被动方同时被蒙眼、戴口塞并束缚双手，保持高要求姿势到计时结束。使用前确认呼吸、循环与安全信号，主动方全程陪同。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 5,
+            "max": 12
+          },
+          "restrictions": [
+            "加入持续轻柔温度或抓挠刺激",
+            "必须跪姿或指定高要求姿势",
+            "期间完全禁止主动发声",
+            "结束后正式跪谢并请求评价"
+          ]
+        },
+        {
+          "id": "penalty-heavy-02",
+          "text": "被动方被完全束缚（手铐+脚镣或拘束带）并戴眼罩口塞，在牵引下完成跪爬展示与指令。钥匙随时可取，不阻碍血液循环。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 3,
+            "max": 6
+          },
+          "restrictions": [
+            "每一步必须用指定称呼请示",
+            "全程禁止直立行走",
+            "指令失败则加一次轻拍",
+            "全部完成后亲吻脚背致谢"
+          ]
+        },
+        {
+          "id": "penalty-heavy-03",
+          "text": "主动方使用乳夹或晾衣夹夹住事先同意的部位，同时进行拍打或抓挠。力度从轻开始，取下后立即安抚。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 3,
+            "max": 7
+          },
+          "restrictions": [
+            "同时蒙眼与口塞",
+            "双手被束缚",
+            "夹子数量与拍打同步增加",
+            "期间必须报数感受"
+          ]
+        },
+        {
+          "id": "penalty-heavy-04",
+          "text": "主动方结合拍打、拧捏与轻咬，对被动方同意部位进行连续冲击。被动方报数并保持姿势。力度事先分级确认，可随时降级。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 12,
+            "max": 25
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "双手被束缚",
+            "必须噤声只许报数与指定称呼",
+            "每组结束后说谢谢并请求下一组"
+          ]
+        },
+        {
+          "id": "penalty-heavy-05",
+          "text": "被动方蒙眼束缚后，主动方用冰块、暖蜡与抓挠交替进行强烈温度与触觉对比刺激。冰块持续移动，蜡仅用低温安全蜡烛。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 4,
+            "max": 8
+          },
+          "restrictions": [
+            "同时戴口塞",
+            "必须持续报出感受变化",
+            "扭动或求停则延长",
+            "结束后亲吻主动方手背与工具"
+          ]
+        },
+        {
+          "id": "penalty-heavy-06",
+          "text": "主动方使用皮鞭或拍条进行有节奏拍打，同时要求被动方报数、使用指定称呼并在每一下后致谢。只打肌肉丰富部位，力度可调整。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 15,
+            "max": 30
+          },
+          "restrictions": [
+            "同时蒙眼与束缚",
+            "必须完全噤声只许报数与谢谢",
+            "打完后保持姿势请求评价",
+            "评价前不得起身"
+          ]
+        },
+        {
+          "id": "penalty-heavy-07",
+          "text": "被动方在完全束缚与感官剥夺下完成一整套侍奉流程（请示、执行多步骤任务、详细报告）。任务事先明确，姿势以可维持为准。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 6,
+            "max": 12
+          },
+          "restrictions": [
+            "全程使用指定称呼",
+            "执行中完全噤声",
+            "报告必须复述任务要点",
+            "评价后亲吻脚背并等待下一步指令"
+          ]
+        },
+        {
+          "id": "penalty-heavy-08",
+          "text": "主动方进行持续言语羞辱与物化，被动方必须以物品身份回应并完成服务动作。词句事先约定，结束后必须转为深度赞美与安抚。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 4,
+            "max": 9
+          },
+          "restrictions": [
+            "同时蒙眼与束缚",
+            "禁止使用「我」与任何正常自称",
+            "每句羞辱后必须重复并致谢",
+            "服务时保持绝对静止与沉默"
+          ]
+        },
+        {
+          "id": "penalty-heavy-09",
+          "text": "被动方进入深度动物扮演，四肢着地、戴项圈牵引，完成多项指令并禁止人类语言。动作以安全舒适为前提。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 5,
+            "max": 10
+          },
+          "restrictions": [
+            "同时蒙眼",
+            "必须用声音或动作示好",
+            "指令失败则加轻拍",
+            "全部完成后长时间蹭腿并等待抚摸"
+          ]
+        },
+        {
+          "id": "penalty-heavy-10",
+          "text": "被动方在高潮控制中被反复带到边缘后拒绝，持续数轮。每轮需报出接近程度。结束后给予充分释放或深度事后关怀。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 4,
+            "max": 8
+          },
+          "restrictions": [
+            "同时蒙眼与双手束缚",
+            "禁止求饶与求释放",
+            "每轮结束后必须用指定称呼请求下一轮",
+            "最终释放前需正式恳求"
+          ]
+        },
+        {
+          "id": "penalty-heavy-11",
+          "text": "被动方被要求长时间保持高难度姿势（高举双臂、靠墙支撑或跪姿挺直），同时接受轻触或温度刺激。出现疼痛立即停止。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "秒",
+            "min": 60,
+            "max": 150
+          },
+          "restrictions": [
+            "同时蒙眼与口塞",
+            "刺激持续不中断",
+            "放下后立即跪好请求评价",
+            "支撑期间被触碰不得躲避"
+          ]
+        },
+        {
+          "id": "penalty-heavy-12",
+          "text": "被动方充当人体家具较长时间，同时被蒙眼口塞，主动方可在其上放置轻物或使用。姿势需可持续，安全信号随时有效。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 5,
+            "max": 10
+          },
+          "restrictions": [
+            "完全禁止发声与扭动",
+            "被使用时保持绝对静止",
+            "结束后亲吻主动方并请求是否满意",
+            "恢复前需被正式允许"
+          ]
+        },
+        {
+          "id": "penalty-heavy-13",
+          "text": "被动方在完全感官剥夺与束缚下，接受审讯式提问与轻冲击结合。回答必须完整并使用指定称呼。安全词随时有效。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 5,
+            "max": 10
+          },
+          "restrictions": [
+            "答错或犹豫则加一次拍打",
+            "必须先复述问题再回答",
+            "全程禁止求情",
+            "全部通过后正式跪谢"
+          ]
+        },
+        {
+          "id": "penalty-heavy-14",
+          "text": "主动方结合滴蜡、冰块与拍打，对被动方进行连续多感官冲击。仅用安全低温蜡烛，冰块持续移动，拍打力度可调。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 5,
+            "max": 10
+          },
+          "restrictions": [
+            "同时蒙眼口塞与束缚",
+            "必须持续报数与感受",
+            "每换一种刺激需致谢",
+            "全部结束后长时间保持姿势等待指令"
+          ]
+        },
+        {
+          "id": "penalty-heavy-15",
+          "text": "被动方抄写长段规则或反省文字，同时保持跪姿或被轻度束缚。字迹需清晰，可要求重写。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 15,
+            "max": 30
+          },
+          "restrictions": [
+            "抄写全程噤声",
+            "每完成一部分必须呈上请检",
+            "错字或态度不佳整段重抄",
+            "全部通过后朗读并请求原谅"
+          ]
+        },
+        {
+          "id": "penalty-heavy-16",
+          "text": "被动方在强制高潮与控制交替中完成数轮，主动方完全决定节奏与是否允许释放。结束后深度安抚。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 3,
+            "max": 6
+          },
+          "restrictions": [
+            "同时蒙眼与束缚",
+            "必须用指定称呼请求每一次",
+            "释放后保持姿势不得瘫软",
+            "全部结束后正式致谢并确认状态"
+          ]
+        },
+        {
+          "id": "penalty-heavy-17",
+          "text": "被动方被长时间忽视冷处理，同时保持束缚与感官剥夺。除安全信号外不回应任何请求。结束后必须进行充分事后关怀。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "分钟",
+            "min": 6,
+            "max": 12
+          },
+          "restrictions": [
+            "同时蒙眼口塞与双手束缚",
+            "必须保持跪姿或指定姿势",
+            "被触碰时不得有任何反应",
+            "结束后主动亲吻并请求原谅与评价"
+          ]
+        },
+        {
+          "id": "penalty-heavy-18",
+          "text": "进入高强度Brat/Tamer或主奴场景，被动方小幅违抗后被立即驯服，接受连续惩罚与重新训练指令。违抗与惩罚边界事先明确。",
+          "weight": 1,
+          "enabled": true,
+          "measure": {
+            "unit": "次",
+            "min": 3,
+            "max": 6
+          },
+          "restrictions": [
+            "每次违抗后必须立即跪地认错",
+            "认错与请求必须使用指定称呼",
+            "驯服过程加入拍打或夹子",
+            "最终完全服从后长时间保持姿势等待批准起身"
+          ]
+        },
+        {
+          "id": "penalty-heavy-19",
+          "text": "【高风险·默认关闭】在双方充分协商并具备安全知识的前提下，对生殖器进行有控制的冲击或CBT类互动。仅限极轻力度，禁止损伤，全程沟通，结束后检查与关怀。",
+          "weight": 1,
+          "enabled": false,
+          "measure": {
+            "unit": "次",
+            "min": 2,
+            "max": 5
+          },
+          "restrictions": [
+            "同时蒙眼与束缚",
+            "必须持续报出感受",
+            "使用明确安全信号",
+            "任何不适立即永久停止"
+          ]
+        },
+        {
+          "id": "penalty-heavy-20",
+          "text": "【高风险·默认关闭】使用正规认证微电流设备进行极低强度电击。从最低档开始，避开心脏头部颈部，全程监控，安全词立即断电。",
+          "weight": 1,
+          "enabled": false,
+          "measure": {
+            "unit": "秒",
+            "min": 5,
+            "max": 20
+          },
+          "restrictions": [
+            "同时蒙眼与束缚",
+            "只允许最低可感知档位",
+            "必须持续报感受",
+            "结束后立即确认身体状态"
+          ]
+        }
+      ]
+    }
+  ],
+  "penaltyPools": [
+    {
+      "poolId": "preset-penalty-light",
+      "weight": 1
+    },
+    {
+      "poolId": "preset-penalty-medium",
+      "weight": 1
+    },
+    {
+      "poolId": "preset-penalty-heavy",
+      "weight": 1
+    }
+  ],
+  "board": {
+    "showLabels": false,
+    "pools": [
+      {
+        "poolId": "preset-sensory-play",
+        "icon": "ph:eye",
+        "enabled": true,
+        "weight": 3
+      },
+      {
+        "poolId": "preset-training",
+        "icon": "ph:mask",
+        "enabled": true,
+        "weight": 3
+      },
+      {
+        "poolId": "preset-couple",
+        "icon": "ph:handheart",
+        "enabled": true,
+        "weight": 3
+      },
+      {
+        "poolId": "preset-penalty-light",
+        "icon": "ph:bell",
+        "enabled": false,
+        "weight": 3
+      },
+      {
+        "poolId": "preset-penalty-medium",
+        "icon": "ph:bell",
+        "enabled": false,
+        "weight": 3
+      },
+      {
+        "poolId": "preset-penalty-heavy",
+        "icon": "ph:bell",
+        "enabled": false,
+        "weight": 3
+      }
+    ],
+    "specials": {
+      "chance": {
+        "icon": "ph:shuffle",
+        "weight": 2,
+        "enabled": true
+      },
+      "forward": {
+        "icon": "ph:fast",
+        "weight": 2,
+        "enabled": true
+      },
+      "backward": {
+        "icon": "ph:rewind",
+        "weight": 2,
+        "enabled": true
+      }
+    },
+    "icons": {
+      "start": "ph:flag",
+      "finish": "ph:trophy",
+      "player": "ph:plane"
+    }
+  },
+  "theme": {
+    "mode": "wine",
+    "custom": {
+      "background": "#43010E",
+      "accent": "#F980FF",
+      "text": "#FFE9F4"
+    },
+    "hearts": true
+  },
+  "roles": {
+    "active": "",
+    "passive": ""
+  },
+  "audio": {
+    "enabled": true,
+    "volume": 0.35,
+    "events": {
+      "button": "tap",
+      "shuffle": "cards",
+      "reveal": "bell",
+      "penalty": "low",
+      "dice": "roll",
+      "step": "softstep"
+    }
+  },
+  "speech": {
+    "autoRead": false,
+    "voiceURI": "",
+    "rate": 1
+  }
+}

@@ -73,9 +73,10 @@ export function useGameAudio() {
     catch (error) { decoded.current.delete(url); throw error; }
   }
 
-  async function play(event: SoundEvent, config: AudioSettings, preview = false): Promise<void> {
+  async function play(event: SoundEvent, config: AudioSettings, preview = false, maxWaitMs?: number): Promise<void> {
     const choice = config.events[event];
     if ((!preview && !config.enabled) || config.volume <= 0 || choice === 'off') return;
+    const started = performance.now();
     const audio = getContext();
     const request = Symbol();
     pending.current.set(event, request);
@@ -85,7 +86,8 @@ export function useGameAudio() {
       const recording = isRecording ? recordedSounds[choice as RecordedSoundId] : undefined;
       const buffer = typeof choice === 'object' ? await loadSound(choice.data)
         : recording ? await loadRecording(choice as RecordedSoundId) : undefined;
-      if (pending.current.get(event) !== request || audio.state !== 'running') return;
+      if (pending.current.get(event) !== request || audio.state !== 'running'
+        || (maxWaitMs !== undefined && performance.now() - started > maxWaitMs)) return;
       for (const source of active.current.get(event) ?? []) source.stop();
       if (buffer) {
         const source = audio.createBufferSource();

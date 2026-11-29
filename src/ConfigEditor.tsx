@@ -1,12 +1,11 @@
 import { useRef, type Dispatch, type SetStateAction } from 'react';
-import { type Config, type Pool, type BoardConfig, boardEntries, cellLabels, hasOptions, missingRecommendedPools, specialTypes, syncBoard, defaultBoard, uid } from './engine';
+import { type Config, type Pool, type BoardConfig, boardEntries, cellLabels, hasOptions, isPenaltyPool, specialTypes, syncBoard, defaultBoard, uid, withRecommendedPools } from './engine';
 import { IconField } from './Icons';
 import { CardOptionEditor } from './CardOptionEditor';
 import { ThemeEditor } from './ThemeEditor';
 import { AudioEditor } from './AudioEditor';
 import { ConfigGuide } from './ConfigGuide';
 import type { useGameAudio } from './gameAudio';
-import { penaltyPoolId } from './presetPools';
 import { roleNameLimit } from './roles';
 
 export type SettingsTab = 'cards' | 'board' | 'theme' | 'audio';
@@ -16,9 +15,20 @@ export function ConfigEditor({draft,setDraft,tab,setTab,onSave,onClose,onImport,
 }) {
   const file=useRef<HTMLInputElement>(null);
   const updatePool=(id:string,change:(pool:Pool)=>Pool)=>setDraft({...draft,pools:draft.pools.map(p=>p.id===id?change(p):p)});
-  const replacePools=(pools:Pool[])=>setDraft({...draft,pools,board:syncBoard(draft.board,pools)});
+  const replacePools = (pools: Pool[]) => setDraft({
+    ...draft, pools, board: syncBoard(draft.board, pools),
+    penaltyPools: draft.penaltyPools.filter(rule => pools.some(pool => pool.id === rule.poolId)),
+  });
+  function setPenaltyPool(id: string, enabled: boolean) {
+    const penaltyPools = enabled ? [...draft.penaltyPools, { poolId: id, weight: 1 }]
+      : draft.penaltyPools.filter(rule => rule.poolId !== id);
+    setDraft({ ...draft, penaltyPools });
+  }
+  function setPenaltyWeight(id: string, weight: number) {
+    setDraft({ ...draft, penaltyPools: draft.penaltyPools.map(rule => rule.poolId === id ? { ...rule, weight } : rule) });
+  }
   const updateBoard=(board:BoardConfig)=>setDraft({...draft,board});
-  const presets = missingRecommendedPools(draft.pools);
+  const recommendations = tab === 'cards' ? withRecommendedPools(draft) : draft;
   const entries=boardEntries(draft),total=entries.reduce((sum,e)=>sum+e.weight,0);
   const share=(weight:number)=>total?`${(weight/total*100).toFixed(1)}%`:'0%';
   const entryWeight=(type:string,poolId?:string)=>entries.find(e=>e.type===type&&(!poolId||e.poolId===poolId))?.weight??0;
@@ -36,15 +46,34 @@ export function ConfigEditor({draft,setDraft,tab,setTab,onSave,onClose,onImport,
         </div>
         <p className="field-hint">留空时显示「主动方」和「被动方」。在卡片、额外限制和惩罚条件中使用这两个词，抽取时会换成这里的称呼。</p>
       </fieldset>
+      <fieldset className="role-settings">
+        <legend>惩罚池</legend>
+        <div className="penalty-pool-choices">
+          {draft.pools.map(pool => {
+            const rule = draft.penaltyPools.find(item => item.poolId === pool.id);
+            return <div className="penalty-pool-choice" key={pool.id}>
+              <label className="show-labels-choice">
+                <input type="checkbox" checked={Boolean(rule)} onChange={event => setPenaltyPool(pool.id, event.target.checked)}/>
+                <span>{pool.name}</span>
+              </label>
+              {rule && <label className="penalty-weight">抽取权重
+                <input type="number" min="0" max="1000000" step="any" aria-label={`${pool.name}惩罚池权重`}
+                  value={rule.weight} onChange={event => setPenaltyWeight(pool.id, Number(event.target.value))}/>
+              </label>}
+            </div>;
+          })}
+        </div>
+        <p className="field-hint">可多选。追抽先按池权重选池，再按卡片权重和去重规则抽卡。权重 3 的池是权重 1 的池的三倍，权重为 0 或无可抽卡片的池不参与追抽。</p>
+      </fieldset>
       <p className="editor-note">关闭选项可暂时停抽，删除则会移除卡片。权重决定卡池内的相对概率，0 不参与抽取。飞行棋用哪些卡池，可在「飞行棋设置」指定。</p>
       <ConfigGuide onTemplate={onTemplate}/>
-      {presets.length>0&&<button className="outline add-presets" type="button" onClick={()=>replacePools([...draft.pools, ...presets])}>加入推荐卡池</button>}
+      {recommendations !== draft && <button className="outline add-presets" type="button" onClick={()=>setDraft(recommendations)}>加入推荐卡池</button>}
       <div className="edit-pools">{draft.pools.map(p=><details className="edit-pool" key={p.id}>
         <summary className="pool-summary"><strong>{p.name}</strong><small>{p.options.length} 张卡</small></summary>
         <div className="pool-head"><label>卡池名称<input value={p.name} maxLength={80} onChange={e=>updatePool(p.id,x=>({...x,name:e.target.value}))}/></label><button disabled={draft.pools.length===1} onClick={()=>replacePools(draft.pools.filter(x=>x.id!==p.id))}>删除卡池</button></div>
-        {p.id === penaltyPoolId && <p className="field-hint penalty-editor-hint">请先筛选双方同意的惩罚，可停用或删除卡片，也可以添加新卡。</p>}
+        {isPenaltyPool(draft, p.id) && <p className="field-hint penalty-editor-hint">请先筛选双方同意的惩罚，可停用或删除卡片，也可以添加新卡。</p>}
         {p.options.length > 0 && <div className="option-head"><span>启用</span><span>选项内容</span><span>权重</span><span/></div>}
-        {p.options.map((option,index)=><CardOptionEditor key={option.id} option={option} label={`${p.name}选项${index+1}`} allowPenalty={p.id !== penaltyPoolId}
+        {p.options.map((option,index)=><CardOptionEditor key={option.id} option={option} label={`${p.name}选项${index+1}`} allowPenalty={!isPenaltyPool(draft, p.id)}
           onChange={patch=>updatePool(p.id,pool=>({...pool,options:pool.options.map(item=>item.id===option.id?{...item,...patch}:item)}))}
           onRemove={()=>updatePool(p.id,pool=>({...pool,options:pool.options.filter(item=>item.id!==option.id)}))}/>)}
         <button className="add" disabled={p.options.length>=200} onClick={()=>updatePool(p.id,x=>({...x,options:[...x.options,{id:uid(),text:'新选项',weight:1,enabled:true}]}))}>＋ 添加选项</button>

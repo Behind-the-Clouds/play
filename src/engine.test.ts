@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { availablePenaltyPool, defaultBoard, defaults, draw, makeBoard, move, planMove, validateConfig, boardEntries, boardPoolRules, syncBoard, weightedPick, validIcon, type Cell } from './engine';
+import { availablePenaltyPools, defaultBoard, defaults, draw, makeBoard, move, planMove, validateConfig, boardEntries, boardPoolRules, syncBoard, weightedPick, validIcon, withRecommendedPools, type Cell } from './engine';
 import { legacyAdultPools } from './legacyPresetPools';
-import { penaltyPoolId } from './presetPools';
+import { penaltyPoolId, suggestedPools } from './presetPools';
+import defaultPreset from './presets/default.json';
 import { version5Presets, version6Presets } from './previousPresets';
 describe('weighted draw', () => {
  it('excludes up to three recent results and retains an eligible option', () => { const p=defaults().pools[0]; expect(draw(p,p.options.slice(0,3).map(o=>o.id),()=>0)?.id).toBe(p.options[3].id); p.options=p.options.slice(0,2); expect(draw(p,[p.options[0].id],()=>0)?.id).toBe(p.options[1].id); });
@@ -48,7 +49,8 @@ describe('custom board settings',()=>{
  it('migrates v1 without changing card and option identities',()=>{
   const old={version:1,pools:defaults().pools.slice(0,2).map(pool=>({...pool,options:pool.options.map(({id,text,weight,enabled})=>({id,text,weight,enabled}))}))};
   const updated=validateConfig(old);
-  expect(updated.version).toBe(8);expect(updated.pools).toEqual(old.pools);
+  expect(updated.version).toBe(9);expect(updated.pools).toEqual(old.pools);
+  expect(updated.penaltyPools).toEqual([]);
   expect(updated.board.pools.map(p=>p.enabled)).toEqual([true,true]);
  });
  it('supports an additional pool and uses its selected icon and weight',()=>{
@@ -117,7 +119,7 @@ describe('board display preferences',()=>{
 describe('board migration',()=>{
  it('removes retired rules and the map decoration while preserving custom pool settings',()=>{
   const old=JSON.parse(JSON.stringify(defaults()));old.version=2;old.board.specials.coin={icon:'ph:coins',weight:9,enabled:true};old.board.icons.map='ph:compass';old.board.pools[0].weight=7;
-  const c=validateConfig(old);expect(c.version).toBe(8);expect(c.board.pools[0].weight).toBe(7);expect(c.pools).toEqual(old.pools);
+  const c=validateConfig(old);expect(c.version).toBe(9);expect(c.board.pools[0].weight).toBe(7);expect(c.pools).toEqual(old.pools);
   expect(Object.keys(c.board.specials)).toEqual(['chance','forward','backward']);expect(Object.keys(c.board.icons)).toEqual(['start','finish','player']);
   expect(makeBoard(50,c).every(cell=>['pool','chance','forward','backward'].includes(cell.type))).toBe(true);
  });
@@ -155,20 +157,67 @@ describe('role names and expanded presets', () => {
 });
 
 describe('challenge consequences', () => {
- it('ships three challenge pools and a populated penalty pool', () => {
+ it('loads and exports the bundled preset with three challenge pools and three penalty tiers', () => {
   const config = defaults();
+  expect(config).toEqual(defaultPreset);
   expect(config.pools.map(pool => [pool.name, pool.options.length])).toEqual([
-   ['感官刺激', 25], ['角色扮演', 25], ['情感升温', 25], ['惩罚', 20],
+   ['感官刺激', 25], ['角色扮演', 25], ['情感升温', 25], ['惩罚（轻度）', 15], ['惩罚（中度）', 18], ['惩罚（重度）', 20],
   ]);
-  expect(config.pools.slice(0, 3).every(pool => pool.options.every(option => option.penaltyTrigger?.trim()))).toBe(true);
-  expect(availablePenaltyPool(config.pools, config.pools[0].id)).toBe(config.pools[3]);
-  expect(boardPoolRules(config).map(rule => rule.poolId)).toEqual(config.pools.slice(0, 3).map(pool => pool.id));
-  const penalty = config.pools[3];
-  penalty.options.push({ id: 'user-penalty', text: '自写惩罚', enabled: true, weight: 1 });
-  expect(config.pools.slice(0, 3).every(pool => availablePenaltyPool(config.pools, pool.id) === penalty)).toBe(true);
-  expect(availablePenaltyPool(config.pools, penaltyPoolId)).toBeUndefined();
-  penalty.options.forEach(option => { option.enabled = false; });
-  expect(availablePenaltyPool(config.pools, config.pools[0].id)).toBeUndefined();
+  const challenges = config.pools.slice(0, 3);
+  const penalties = config.pools.slice(3);
+  expect(challenges.every(pool => pool.options.every(option => option.penaltyTrigger?.trim()))).toBe(true);
+  expect(availablePenaltyPools(config, config.pools[0].id)).toEqual(penalties.map(pool => ({ pool, weight: 1 })));
+  expect(boardPoolRules(config).map(rule => rule.poolId)).toEqual(challenges.map(pool => pool.id));
+  expect(penalties.every(pool => !availablePenaltyPools(config, pool.id).length)).toBe(true);
+  penalties.forEach(pool => pool.options.forEach(option => { option.enabled = false; }));
+  expect(availablePenaltyPools(config, config.pools[0].id)).toEqual([]);
+  expect(defaults()).toEqual(defaultPreset);
+ });
+
+ it('adds missing bundled penalty tiers alongside existing settings and pool weights', () => {
+  const config = defaults();
+  expect(withRecommendedPools(config)).toBe(config);
+  config.pools = config.pools.slice(0, 4);
+  config.board = syncBoard(config.board, config.pools);
+  config.penaltyPools = [{ ...config.penaltyPools[0], weight: 0 }];
+  const expanded = withRecommendedPools(config);
+  expect(expanded.pools).toEqual(defaults().pools);
+  expect(expanded.penaltyPools).toEqual([...config.penaltyPools, ...defaults().penaltyPools.slice(1)]);
+  expect(expanded.board).toEqual(defaults().board);
+  expect(validateConfig(expanded)).toEqual(expanded);
+ });
+
+ it('selects between configured penalty pools by weight and skips zero-weight or empty pools', () => {
+  const config = defaults();
+  const [challenge, extraPenalty, emptyPenalty, originalPenalty] = config.pools;
+  emptyPenalty.options.forEach(option => { option.weight = 0; });
+  config.penaltyPools = [
+   { poolId: originalPenalty.id, weight: 3 }, { poolId: extraPenalty.id, weight: 1 }, { poolId: emptyPenalty.id, weight: 9 },
+  ];
+  const available = availablePenaltyPools(config, challenge.id);
+  expect(available).toEqual([{ pool: originalPenalty, weight: 3 }, { pool: extraPenalty, weight: 1 }]);
+  expect(weightedPick(available, () => 0.749)?.pool.id).toBe(originalPenalty.id);
+  expect(weightedPick(available, () => 0.75)?.pool.id).toBe(extraPenalty.id);
+  config.penaltyPools[1].weight = 0;
+  expect(availablePenaltyPools(config, challenge.id)).toEqual([{ pool: originalPenalty, weight: 3 }]);
+  expect(availablePenaltyPools(config, extraPenalty.id)).toEqual([]);
+  config.penaltyPools[0].weight = 0;
+  expect(availablePenaltyPools(config, challenge.id)).toEqual([]);
+ });
+
+ it('validates persisted penalty pool rules and preserves the original pool for older configurations', () => {
+  const config = defaults();
+  const rule = { poolId: config.pools[1].id, weight: 2.5 };
+  config.penaltyPools.push(rule);
+  expect(validateConfig(JSON.parse(JSON.stringify(config))).penaltyPools).toEqual(config.penaltyPools);
+  expect(() => validateConfig({ ...config, penaltyPools: [rule, rule] })).toThrow(/惩罚池/);
+  expect(() => validateConfig({ ...config, penaltyPools: [{ ...rule, poolId: 'missing' }] })).toThrow(/惩罚池/);
+  for (const weight of [-1, '2', Infinity, 1_000_001]) {
+   expect(() => validateConfig({ ...config, penaltyPools: [{ ...rule, weight }] })).toThrow(/惩罚池权重/);
+  }
+  expect(validateConfig({ ...config, penaltyPools: [] }).penaltyPools).toEqual([]);
+  const pools = suggestedPools();
+  expect(validateConfig({ version: 8, pools, board: defaultBoard(pools) }).penaltyPools).toEqual([{ poolId: penaltyPoolId, weight: 1 }]);
  });
 
  it('reclassifies v6 defaults, removes bundled penalties and preserves custom cards and choices', () => {
@@ -191,23 +240,24 @@ describe('challenge consequences', () => {
   expect(validateConfig(upgraded)).toEqual(upgraded);
  });
 
- it('replaces the v6 penalty pool with the new defaults', () => {
+ it('replaces the v6 penalty pool with the compatibility catalog', () => {
   const pools = version6Presets();
   const upgraded = validateConfig({ version: 6, pools, board: defaultBoard(pools) });
-  expect(upgraded.pools[3].options).toEqual(defaults().pools[3].options);
-  expect(availablePenaltyPool(upgraded.pools, upgraded.pools[0].id)).toBe(upgraded.pools[3]);
+  expect(upgraded.pools[3].options).toEqual(suggestedPools()[3].options);
+  expect(availablePenaltyPools(upgraded, upgraded.pools[0].id)).toEqual([{ pool: upgraded.pools[3], weight: 1 }]);
  });
 
  it('upgrades an empty v7 penalty pool once and preserves later edits', () => {
-  const old = defaults();
-  old.pools[3].options = [];
-  const migrated = validateConfig({ ...old, version: 7 });
-  expect(migrated.pools[3].options).toEqual(defaults().pools[3].options);
+  const pools = suggestedPools();
+  const board = defaultBoard(pools);
+  const originalOptions = pools[3].options;
+  pools[3].options = [];
+  const migrated = validateConfig({ version: 7, pools, board });
+  expect(migrated.pools[3].options).toEqual(originalOptions);
   migrated.pools[3].options = [];
   expect(validateConfig(migrated).pools[3].options).toEqual([]);
-  const custom = defaults();
-  custom.pools[3].options = [{ id: 'own', text: '自己设定', weight: 1, enabled: true }];
-  expect(validateConfig({ ...custom, version: 7 }).pools[3].options).toEqual(custom.pools[3].options);
+  pools[3].options = [{ id: 'own', text: '自己设定', weight: 1, enabled: true }];
+  expect(validateConfig({ version: 7, pools, board }).pools[3].options).toEqual(pools[3].options);
  });
 
  it('round-trips custom triggers and validates larger values', () => {
@@ -226,9 +276,10 @@ describe('retired starter pools', () => {
  const starterA = () => starter('default-a', '选项 A', ['一起听一首歌', '分享一个小故事', '进行一次深呼吸', '选择一项轻松活动']);
  const starterB = () => starter('generated-id', '选项 B', ['休息片刻', '喝一杯水', '互相说一句鼓励的话', '自由选择一项活动']);
 
- it('replaces both early starter pools with the full set of recommendations', () => {
+ it('replaces both early starter pools with the legacy recommendations', () => {
   const config = validateConfig({ version: 1, pools: [starterA(), starterB()] });
-  expect(config).toEqual(defaults());
+  expect(config.pools).toEqual(suggestedPools());
+  expect(config.penaltyPools).toEqual([{ poolId: penaltyPoolId, weight: 1 }]);
  });
 
  it('retires untouched placeholders in saved configs while preserving edits, settings and IDs', () => {
@@ -247,7 +298,7 @@ describe('retired starter pools', () => {
 
   const migrated = validateConfig({ ...config, version: 6 });
   expect(migrated.pools.slice(0, 3)).toEqual([edited, custom, existing]);
-  expect(migrated.pools.slice(3).map(pool => pool.id)).toEqual(defaults().pools.slice(1).map(pool => pool.id));
+  expect(migrated.pools.slice(3).map(pool => pool.id)).toEqual(suggestedPools().slice(1).map(pool => pool.id));
   expect(migrated.board.pools.find(rule => rule.poolId === existing.id)?.weight).toBe(8);
   expect(migrated.board.pools.some(rule => rule.poolId === 'generated-id')).toBe(false);
   expect(migrated.board.showLabels).toBe(true);

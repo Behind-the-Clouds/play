@@ -1,16 +1,18 @@
 import { builtinIcon } from './iconData';
 import { isLegacyStarterPool, legacyAdultPools } from './legacyPresetPools';
 import { penaltyPoolId, presetIcons, suggestedPools } from './presetPools';
+import defaultPreset from './presets/default.json';
 import { version5Presets, version6Presets } from './previousPresets';
-import { defaultAudioSettings, defaultSpeechSettings, validateAudioSettings, validateSpeechSettings, type AudioSettings, type SpeechSettings } from './audioSettings';
-import { defaultRoleNames, validateRoleNames, type RoleNames } from './roles';
-import { defaultTheme, validateTheme, type Theme } from './themes';
+import { defaultAudioSettings, validateAudioSettings, validateSpeechSettings, type AudioSettings, type SpeechSettings } from './audioSettings';
+import { validateRoleNames, type RoleNames } from './roles';
+import { validateTheme, type Theme } from './themes';
 
 export const measureUnits = ['次', '秒', '分钟'] as const;
 export type Measure = { unit: typeof measureUnits[number]; min: number; max: number };
 export const penaltyTriggerLimit = 200;
 export type Option = { id: string; text: string; weight: number; enabled: boolean; measure?: Measure; restrictions?: string[]; penaltyTrigger?: string };
 export type Pool = { id: string; name: string; options: Option[] };
+export type PenaltyPoolRule = { poolId: string; weight: number };
 export const specialTypes = ['chance', 'forward', 'backward'] as const;
 export type SpecialType = typeof specialTypes[number];
 export type TileRule = { icon: string; weight: number; enabled: boolean };
@@ -21,13 +23,17 @@ export type BoardConfig = {
   specials: Record<SpecialType, TileRule>;
   icons: { start: string; finish: string; player: string };
 };
-export type Config = { version: 8; pools: Pool[]; board: BoardConfig; theme: Theme; roles: RoleNames; audio: AudioSettings; speech: SpeechSettings };
+export type Config = { version: 9; pools: Pool[]; penaltyPools: PenaltyPoolRule[]; board: BoardConfig; theme: Theme; roles: RoleNames; audio: AudioSettings; speech: SpeechSettings };
 export const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 export const cellLabels: Record<SpecialType, string> = { chance: '机会', forward: '前进', backward: '后退' };
 export const hasOptions = (pool: Pool) => pool.options.some(o => o.enabled && o.weight > 0 && o.text.trim());
-export function availablePenaltyPool(pools: Pool[], drawnPoolId: string): Pool | undefined {
-  if (drawnPoolId === penaltyPoolId) return undefined;
-  return pools.find(pool => pool.id === penaltyPoolId && hasOptions(pool));
+export const isPenaltyPool = ({ penaltyPools }: Config, id: string) => penaltyPools.some(rule => rule.poolId === id);
+export function availablePenaltyPools(config: Config, drawnPoolId: string): { pool: Pool; weight: number }[] {
+  if (isPenaltyPool(config, drawnPoolId)) return [];
+  return config.penaltyPools.flatMap(({ poolId, weight }) => {
+    const pool = config.pools.find(item => item.id === poolId);
+    return weight > 0 && pool && hasOptions(pool) ? [{ pool, weight }] : [];
+  });
 }
 export function defaultBoard(pools: Pool[]): BoardConfig {
   return {
@@ -41,10 +47,7 @@ export function syncBoard(board: BoardConfig, pools: Pool[]): BoardConfig {
   return { ...board, pools: pools.map(p => board.pools.find(r => r.poolId === p.id) ?? {poolId:p.id,icon:presetIcons[p.id]??'ph:gift',weight:3,enabled:false}) };
 }
 export function defaults(): Config {
-  const pools = suggestedPools();
-  const board = defaultBoard(pools);
-  board.pools.forEach(rule => { rule.enabled = rule.poolId !== penaltyPoolId; });
-  return { version: 8, pools, board, theme: defaultTheme(), roles: defaultRoleNames(), audio: defaultAudioSettings(), speech: defaultSpeechSettings() };
+  return structuredClone(builtInConfig);
 }
 
 function upgradeDefaults(config: Config): Config {
@@ -66,14 +69,22 @@ function reserveOptionId(option: Option, ids: Set<string>): Option {
   return { ...option, id };
 }
 
-export function missingRecommendedPools(pools: Pool[]): Pool[] {
-  const ids = new Set(pools.flatMap(pool => [pool.id, ...pool.options.map(option => option.id)]));
-  const missing = suggestedPools().filter(pool => !ids.has(pool.id)).slice(0, 30 - pools.length);
-  missing.forEach(pool => ids.add(pool.id));
-  return missing.map(pool => ({
+export function withRecommendedPools(config: Config): Config {
+  const ids = new Set(config.pools.flatMap(pool => [pool.id, ...pool.options.map(option => option.id)]));
+  const missing = builtInConfig.pools.filter(pool => !ids.has(pool.id)).slice(0, 30 - config.pools.length);
+  if (!missing.length) return config;
+  const addedIds = new Set(missing.map(pool => pool.id));
+  addedIds.forEach(id => ids.add(id));
+  const additions = structuredClone(missing).map(pool => ({
     ...pool,
     options: pool.options.map(option => reserveOptionId(option, ids)),
   }));
+  const board = {
+    ...config.board,
+    pools: [...config.board.pools, ...builtInConfig.board.pools.filter(rule => addedIds.has(rule.poolId)).map(rule => ({ ...rule, enabled: false }))],
+  };
+  const penaltyPools = builtInConfig.penaltyPools.filter(rule => addedIds.has(rule.poolId)).map(rule => ({ ...rule }));
+  return { ...config, pools: [...config.pools, ...additions], board, penaltyPools: [...config.penaltyPools, ...penaltyPools] };
 }
 
 const previousPoolTargets = new Map([
@@ -152,6 +163,29 @@ function upgradeCatalog(config: Config): Config {
   return { ...config, pools, board };
 }
 
+function upgradeConfig(config: Config, version: number): Config {
+  const catalog = version < 7 ? upgradeCatalog(config) : config;
+  const upgraded = version < 8 ? upgradeDefaults(catalog) : catalog;
+  return version < 9
+    ? { ...upgraded, penaltyPools: upgraded.pools.some(pool => pool.id === penaltyPoolId) ? [{ poolId: penaltyPoolId, weight: 1 }] : [] }
+    : upgraded;
+}
+
+function validatePenaltyPools(value: PenaltyPoolRule[], poolIds: Set<string>): PenaltyPoolRule[] {
+  if (!Array.isArray(value)) throw new Error('惩罚池设置须为包含卡池 ID 与权重的数组。');
+  const used = new Set<string>();
+  return value.map(rule => {
+    if (!rule || !poolIds.has(rule.poolId) || used.has(rule.poolId)) {
+      throw new Error('惩罚池引用了无效或重复的卡池 ID。');
+    }
+    if (!Number.isFinite(rule.weight) || rule.weight < 0 || rule.weight > 1_000_000) {
+      throw new Error('惩罚池权重须为 0–1000000 之间的数字。');
+    }
+    used.add(rule.poolId);
+    return { poolId: rule.poolId, weight: rule.weight };
+  });
+}
+
 function checkOptionDetails(option: Option): Pick<Option, 'measure' | 'restrictions' | 'penaltyTrigger'> {
   const details: Pick<Option, 'measure' | 'restrictions' | 'penaltyTrigger'> = {};
   const { measure, restrictions, penaltyTrigger } = option;
@@ -190,7 +224,7 @@ export function validIcon(value: unknown): value is string {
 export function validateConfig(value: unknown): Config {
   if (!value || typeof value !== 'object') throw new Error('文件内容不是有效配置');
   const v = value as Omit<Config, 'version'> & { version: number };
-  if (![1,2,3,4,5,6,7,8].includes(v.version) || !Array.isArray(v.pools) || v.pools.length < 1 || v.pools.length > 30) throw new Error('配置版本不支持，或卡池数量不在 1–30 之间');
+  if (![1,2,3,4,5,6,7,8,9].includes(v.version) || !Array.isArray(v.pools) || v.pools.length < 1 || v.pools.length > 30) throw new Error('配置版本不支持，或卡池数量不在 1–30 之间');
   const ids = new Set<string>();
   const checkId = (id: unknown) => { if (typeof id !== 'string' || !id || id.length > 100 || ids.has(id)) throw new Error('卡池或选项的 ID 无效或重复'); ids.add(id); return id; };
   const pools = v.pools.map(p => {
@@ -203,7 +237,10 @@ export function validateConfig(value: unknown): Config {
   const theme = validateTheme(v.theme);
   const roles = validateRoleNames(v.roles);
   const audio = validateAudioSettings(v.audio), speech = validateSpeechSettings(v.speech);
-  if (v.version === 1) return upgradeDefaults(upgradeCatalog({version:8,pools,board:defaultBoard(pools),theme,roles,audio,speech}));
+  const poolIds = new Set(pools.map(pool => pool.id));
+  const penaltyPools = v.version < 9 ? [] : validatePenaltyPools(v.penaltyPools, poolIds);
+  const config = { version: 9 as const, pools, penaltyPools, theme, roles, audio, speech };
+  if (v.version === 1) return upgradeConfig({ ...config, board: defaultBoard(pools) }, v.version);
   const b=v.board;
   if (!b || !Array.isArray(b.pools) || b.pools.length !== pools.length || !b.specials || !b.icons) throw new Error('飞行棋配置不完整');
   if (b.showLabels !== undefined && typeof b.showLabels !== 'boolean') throw new Error('格子文字显示设置无效');
@@ -211,7 +248,7 @@ export function validateConfig(value: unknown): Config {
     if (!r || !validIcon(r.icon) || typeof r.enabled !== 'boolean' || typeof r.weight !== 'number' || !Number.isFinite(r.weight) || r.weight < 0 || r.weight > 1_000_000) throw new Error('棋盘图标、权重或启用状态无效');
     return {icon:r.icon.trim(),weight:r.weight,enabled:r.enabled};
   };
-  const poolIds=new Set(pools.map(p=>p.id)), ruleIds=new Set<string>();
+  const ruleIds=new Set<string>();
   const rules=b.pools.map(r=>{
     if (!poolIds.has(r.poolId) || ruleIds.has(r.poolId)) throw new Error('棋盘引用了无效或重复的卡池');
     ruleIds.add(r.poolId); return {...checkRule(r),poolId:r.poolId};
@@ -220,10 +257,11 @@ export function validateConfig(value: unknown): Config {
   const icons=Object.fromEntries((['start','finish','player'] as const).map(key=>{
     if (!validIcon(b.icons[key])) throw new Error('棋盘装饰图标无效');return [key,b.icons[key].trim()];
   })) as BoardConfig['icons'];
-  const config: Config = {version:8,pools,board:{pools:rules,specials,icons,showLabels:b.showLabels??false},theme,roles,audio,speech};
-  const upgraded = v.version < 7 ? upgradeCatalog(config) : config;
-  return v.version < 8 ? upgradeDefaults(upgraded) : upgraded;
+  return upgradeConfig({ ...config, board: { pools: rules, specials, icons, showLabels: b.showLabels ?? false } }, v.version);
 }
+
+const builtInConfig = validateConfig(defaultPreset);
+
 export function weightedPick<T extends {weight:number}>(entries: T[], random = Math.random): T | null {
   const eligible=entries.filter(e=>e.weight>0);
   const total=eligible.reduce((sum,e)=>sum+e.weight,0);

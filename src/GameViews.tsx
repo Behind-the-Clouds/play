@@ -3,14 +3,15 @@ import { type Cell, type Config, type Pool, boardEntries, cellLabels } from './e
 import { Icon } from './Icons';
 import { builtinIcon } from './iconData';
 import { spokenDraw, type DrawStage } from './drawStages';
-import { isChallengePool, penaltyPoolId } from './presetPools';
+import { isChallengePool } from './presetPools';
 import { DICE_ROLL_MS, BOARD_STEP_MS, useGentleBoardFollow } from './motion';
 
 export type DrawPhase = 'shuffling' | 'revealing' | 'revealed';
 export type BoardPhase = 'idle' | 'rolling' | 'paused' | 'moving' | 'resting' | 'landing' | 'drawing' | 'encounter';
 export type Board = { config: Config; length: number; cells: Cell[]; position: number; turns: number; dice: number | null; message: string; event: string | null; log: string[] };
 export type DrawState = { phase: DrawPhase; stage: DrawStage; completed: DrawStage[] };
-export type CardDraw = { draw: DrawState; penaltyTrigger?: string; penalty?: DrawState };
+export type PenaltyDraw = DrawState & { poolName: string };
+export type CardDraw = { draw: DrawState; penaltyTrigger?: string; penalty?: PenaltyDraw };
 export type Encounter = CardDraw & { pool: Pool; viaChance: boolean };
 export type ResultReader = { supported: boolean; reading: string; message: string; speak: (text: string) => void; stop: () => void };
 export const drawInProgress = (state?: DrawState) => state?.phase === 'shuffling' || state?.phase === 'revealing';
@@ -43,7 +44,7 @@ function ReadResult({ state, reader, penaltyTrigger }: { state: DrawState; reade
   </button>;
 }
 
-export function DrawCard({ pool, index, state, onDraw, onPenalty, reader }: { pool: Pool; index?: number; state?: CardDraw; onDraw?: () => void; onPenalty?: () => void; reader: ResultReader }) {
+export function DrawCard({ pool, index, state, onDraw, onPenalty, isPenaltyPool, reader }: { pool: Pool; index?: number; state?: CardDraw; onDraw?: () => void; onPenalty?: () => void; isPenaltyPool: boolean; reader: ResultReader }) {
   const phase = state?.draw.phase;
   const penaltyBusy = drawInProgress(state?.penalty);
   const busy = drawInProgress(state?.draw) || penaltyBusy;
@@ -55,15 +56,15 @@ export function DrawCard({ pool, index, state, onDraw, onPenalty, reader }: { po
     </>}
     <DrawResult state={state?.draw}/>
     {state && phase === 'revealed' && !penaltyBusy && <ReadResult state={state.draw} reader={reader} penaltyTrigger={state.penaltyTrigger}/>}
-    {state && phase === 'revealed' && pool.id !== penaltyPoolId && (isChallengePool(pool.id) || state.penaltyTrigger) && <div className="penalty-followup">
+    {state && phase === 'revealed' && !isPenaltyPool && (isChallengePool(pool.id) || state.penaltyTrigger) && <div className="penalty-followup">
       {state.penaltyTrigger && <><h3>惩罚触发条件</h3><p>{state.penaltyTrigger}</p></>}
       {state.penalty ? <div className={`penalty-result status-${state.penalty.phase}`}>
-        <h3>惩罚结果</h3>
+        <h3>惩罚结果 · {state.penalty.poolName}</h3>
         <DrawResult state={state.penalty}/>
         {state.penalty.phase === 'revealed' && <ReadResult state={state.penalty} reader={reader}/>}
       </div> : <>
         <button data-quiet type="button" className="outline" disabled={!onPenalty} onClick={onPenalty}>抽惩罚</button>
-        <p className="field-hint">{onPenalty ? '双方确认触发后再抽，也可以跳过。' : '惩罚池为空或没有启用的卡片。可在设置中添加并启用。'}</p>
+        <p className="field-hint">{onPenalty ? '双方确认触发后再抽，也可以跳过。' : '没有可用的惩罚池。请在「卡池选项」勾选有可抽卡片的池，并设置正数权重。'}</p>
       </>}
     </div>}
     {reader.message && <p className="field-hint" role="status">{reader.message}</p>}
@@ -74,7 +75,7 @@ export function DrawCard({ pool, index, state, onDraw, onPenalty, reader }: { po
   </article>;
 }
 
-export function EncounterDialog({encounter,onClose,onPenalty,reader}: {encounter:Encounter;onClose:()=>void;onPenalty?:()=>void;reader:ResultReader}) {
+export function EncounterDialog({encounter,onClose,onPenalty,isPenaltyPool,reader}: {encounter:Encounter;onClose:()=>void;onPenalty?:()=>void;isPenaltyPool:boolean;reader:ResultReader}) {
   const id=useId(),dialog=useRef<HTMLElement>(null),confirm=useRef<HTMLButtonElement>(null);
   const ready=encounter.draw.phase==='revealed'&&!drawInProgress(encounter.penalty);
   useEffect(()=>{(ready?confirm.current:dialog.current)?.focus();},[ready]);
@@ -90,7 +91,7 @@ export function EncounterDialog({encounter,onClose,onPenalty,reader}: {encounter
   }
   return <div className="encounter-backdrop"><section className="encounter-dialog" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} ref={dialog} onKeyDown={keys}>
     <div className="encounter-heading"><span>{encounter.viaChance?'机会格抽卡':'卡池抽卡'}</span><h2 id={id}>{encounter.pool.name}</h2></div>
-    <DrawCard pool={encounter.pool} state={encounter} onPenalty={onPenalty} reader={reader}/>
+    <DrawCard pool={encounter.pool} state={encounter} onPenalty={onPenalty} isPenaltyPool={isPenaltyPool} reader={reader}/>
     <button className="gold-button encounter-confirm" ref={confirm} disabled={!ready} onClick={onClose}>{ready?'继续旅程':encounter.penalty?'正在抽惩罚…':'正在抽卡…'}</button>
   </section></div>;
 }

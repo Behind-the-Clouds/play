@@ -29,6 +29,13 @@
 .penalty-result { position:relative; overflow:hidden; border-radius:5px; }
 .penalty-result .reel-window:last-of-type { margin-bottom:0; }
 .penalty-editor-hint { margin:0 0 12px; }
+.penalty-pool-choices { display:grid; gap:4px; }
+.penalty-pool-choice { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; column-gap:12px; }
+.penalty-pool-choice .show-labels-choice { flex:1 1 7em; min-width:0; min-height:44px; }
+.penalty-pool-choice input[type="checkbox"] { flex:none; }
+.penalty-pool-choice span { overflow-wrap:anywhere; }
+.penalty-pool-choice .penalty-weight { display:flex; align-items:center; gap:8px; font-size:13px; }
+.penalty-weight input[type="number"] { width:6em; min-height:44px; }
 .read-result { display:inline-flex; gap:7px; align-items:center; justify-content:center; font-size:14px; margin:3px 0; }
 .penalty-result .read-result { margin-top:8px; }
 .config-guide { padding:12px 14px; border:1px solid var(--theme-edge, #6d5534); border-radius:7px; font-size:14px; line-height:1.65; }
