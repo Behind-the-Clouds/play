@@ -1,0 +1,21 @@
+/* Card motion: reel, settle, and a brief gold reveal. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.draw-card{isolation:isolate;overflow:hidden;transition:border-color .3s,box-shadow .3s,transform .25s}
+.draw-card .card-ornament{position:relative;width:66px;height:66px;margin:14px auto 9px;display:grid;place-items:center}
+.card-ornament>span{font-size:30px;position:relative;z-index:1}.card-ornament>i{position:absolute;inset:5px;border:1px solid #c6a36c3d;transform:rotate(45deg)}.card-ornament>i:last-child{inset:12px;transform:rotate(0deg);border-color:#c6a36c26}
+.reel-window{position:relative;min-height:86px;display:grid;place-items:center;border:1px solid #79613e40;border-radius:5px;background:#100e0c75;overflow:hidden;margin:0 0 8px}
+.reel-window .card-result{padding:14px 16px;min-height:84px;font-size:17px;line-height:1.65;position:relative;z-index:1;max-height:230px;overflow:auto;width:100%}
+.option-reel{position:absolute;top:0;left:0;right:0;animation:option-roll .72s linear infinite;color:#dcc6a3;filter:blur(.5px)}
+.option-reel>span{height:86px;display:flex;align-items:center;justify-content:center;padding:12px 18px;text-align:center;font-size:17px;overflow:hidden}
+.status-shuffling .reel-window:before,.status-shuffling .reel-window:after{content:'';position:absolute;left:0;right:0;height:26px;z-index:2;pointer-events:none}.status-shuffling .reel-window:before{top:0;background:linear-gradient(#19140f,transparent)}.status-shuffling .reel-window:after{bottom:0;background:linear-gradient(transparent,#19140f)}
+.status-shuffling .card-ornament>i{animation:orbit-turn 2s linear infinite}.status-shuffling .card-ornament>i:last-child{animation-direction:reverse}.status-shuffling{border-color:#b99559;box-shadow:inset 0 0 30px #bd8f3418,0 0 20px #b68a3b12}
+.status-shuffling:after{content:'';position:absolute;inset:-40%;background:linear-gradient(110deg,transparent 40%,#eac88716 48%,#eac88730 50%,transparent 58%);animation:card-sweep .8s ease-in-out infinite;pointer-events:none}
+.status-revealing{animation:card-settle .46s ease-out;border-color:#ecd096;box-shadow:0 0 28px #dfb56d33,inset 0 0 30px #dfb56d13}.status-revealing .card-result{animation:result-arrive .46s cubic-bezier(.16,.8,.3,1)}.status-revealing .reel-window{border-color:#c9a367aa;background:#5d412026}.status-revealed{border-color:#a68a59}.status-revealed .reel-window{border-color:#ac8c5355}
+.reveal-sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden}.reveal-sparks i{position:absolute;left:50%;top:50%;color:#e6c88e;font-size:9px;font-style:normal;opacity:0}.status-revealing .reveal-sparks i{animation:spark-out .65s ease-out both;--angle:calc(var(--spark)*45deg);transform:rotate(var(--angle)) translateX(60px)}
+@keyframes option-roll{from{transform:translateY(0)}to{transform:translateY(-688px)}}
+@keyframes orbit-turn{to{transform:rotate(405deg)}}
+@keyframes card-sweep{from{transform:translateX(-75%)}to{transform:translateX(75%)}}
+@keyframes card-settle{0%{transform:translateY(-4px) scale(1.012);filter:brightness(1.22)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
+@keyframes result-arrive{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes spark-out{0%{opacity:.8;transform:rotate(var(--angle)) translateX(5px) scale(.5)}100%{opacity:0;transform:rotate(var(--angle)) translateX(95px) scale(1)}}
+
