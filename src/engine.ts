@@ -6,11 +6,12 @@ import { version5Presets, version6Presets } from './previousPresets';
 import { defaultAudioSettings, validateAudioSettings, validateSpeechSettings, type AudioSettings, type SpeechSettings } from './audioSettings';
 import { validateRoleNames, type RoleNames } from './roles';
 import { validateTheme, type Theme } from './themes';
+import { isMaterialPath, type MaterialDrawSettings } from './materials';
 
 export const measureUnits = ['次', '秒', '分钟'] as const;
 export type Measure = { unit: typeof measureUnits[number]; min: number; max: number };
 export const penaltyTriggerLimit = 200;
-export type Option = { id: string; text: string; weight: number; enabled: boolean; measure?: Measure; restrictions?: string[]; penaltyTrigger?: string };
+export type Option = { id: string; text: string; weight: number; enabled: boolean; measure?: Measure; restrictions?: string[]; materials?: string[]; materialDraw?: MaterialDrawSettings; penaltyTrigger?: string };
 export type Pool = { id: string; name: string; options: Option[] };
 export type PenaltyPoolRule = { poolId: string; weight: number };
 export const specialTypes = ['chance', 'forward', 'backward'] as const;
@@ -23,7 +24,7 @@ export type BoardConfig = {
   specials: Record<SpecialType, TileRule>;
   icons: { start: string; finish: string; player: string };
 };
-export type Config = { version: 9; pools: Pool[]; penaltyPools: PenaltyPoolRule[]; board: BoardConfig; theme: Theme; roles: RoleNames; audio: AudioSettings; speech: SpeechSettings };
+export type Config = { version: 10; pools: Pool[]; penaltyPools: PenaltyPoolRule[]; board: BoardConfig; theme: Theme; roles: RoleNames; audio: AudioSettings; speech: SpeechSettings };
 export const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 export const cellLabels: Record<SpecialType, string> = { chance: '机会', forward: '前进', backward: '后退' };
 export const hasOptions = (pool: Pool) => pool.options.some(o => o.enabled && o.weight > 0 && o.text.trim());
@@ -98,7 +99,7 @@ const previousPoolTargets = new Map([
 ]);
 
 function sameLegacyCard(option: Option, original: Option, poolId: string): boolean {
-  const fields = ['text', 'measure', 'restrictions', 'penaltyTrigger'] as const;
+  const fields = ['text', 'measure', 'restrictions', 'materials', 'materialDraw', 'penaltyTrigger'] as const;
   return fields.every(key => JSON.stringify(option[key]) === JSON.stringify(original[key]))
     && (poolId === penaltyPoolId || (option.enabled === original.enabled && option.weight === original.weight));
 }
@@ -186,9 +187,9 @@ function validatePenaltyPools(value: PenaltyPoolRule[], poolIds: Set<string>): P
   });
 }
 
-function checkOptionDetails(option: Option): Pick<Option, 'measure' | 'restrictions' | 'penaltyTrigger'> {
-  const details: Pick<Option, 'measure' | 'restrictions' | 'penaltyTrigger'> = {};
-  const { measure, restrictions, penaltyTrigger } = option;
+function checkOptionDetails(option: Option): Pick<Option, 'measure' | 'restrictions' | 'materials' | 'materialDraw' | 'penaltyTrigger'> {
+  const details: Pick<Option, 'measure' | 'restrictions' | 'materials' | 'materialDraw' | 'penaltyTrigger'> = {};
+  const { measure, restrictions, materials, materialDraw, penaltyTrigger } = option;
   if (measure !== undefined) {
     if (!measure || !measureUnits.includes(measure.unit) || !Number.isInteger(measure.min)
       || !Number.isInteger(measure.max) || measure.min < 1 || measure.max > 10000 || measure.min > measure.max) {
@@ -203,6 +204,30 @@ function checkOptionDetails(option: Option): Pick<Option, 'measure' | 'restricti
     }
     const lines = [...new Set(restrictions.map(line => line.trim()).filter(Boolean))];
     if (lines.length) details.restrictions = lines;
+  }
+  if (materials !== undefined) {
+    if (!Array.isArray(materials) || !materials.every(isMaterialPath)) {
+      throw new Error(`「${option.text}」的素材类别须为路径数组，例如 ["titles.light"]。`);
+    }
+    if (materials.length) details.materials = [...new Set(materials)];
+  }
+  if (materialDraw !== undefined) {
+    if (!materialDraw || (materialDraw.mode !== 'each' && materialDraw.mode !== 'one')) {
+      throw new Error('素材抽取方式须为 each 或 one。');
+    }
+    const { mode, counts } = materialDraw;
+    if (counts !== undefined && (!counts || typeof counts !== 'object' || Array.isArray(counts))) {
+      throw new Error('素材抽取条数须按素材池路径填写。');
+    }
+    const entries = Object.entries(counts ?? {});
+    for (const [path, count] of entries) {
+      if (!details.materials?.includes(path) || !Number.isSafeInteger(count) || count < 1) {
+        throw new Error(`「${path}」须勾选为素材类别，且抽取条数须为正整数。`);
+      }
+    }
+    if (details.materials?.length) {
+      details.materialDraw = { mode, ...(entries.length && { counts: Object.fromEntries(entries) }) };
+    }
   }
   if (penaltyTrigger !== undefined) {
     if (typeof penaltyTrigger !== 'string' || penaltyTrigger.trim().length > penaltyTriggerLimit) {
@@ -224,7 +249,7 @@ export function validIcon(value: unknown): value is string {
 export function validateConfig(value: unknown): Config {
   if (!value || typeof value !== 'object') throw new Error('文件内容不是有效配置');
   const v = value as Omit<Config, 'version'> & { version: number };
-  if (![1,2,3,4,5,6,7,8,9].includes(v.version) || !Array.isArray(v.pools) || v.pools.length < 1 || v.pools.length > 30) throw new Error('配置版本不支持，或卡池数量不在 1–30 之间');
+  if (![1,2,3,4,5,6,7,8,9,10].includes(v.version) || !Array.isArray(v.pools) || v.pools.length < 1 || v.pools.length > 30) throw new Error('配置版本不支持，或卡池数量不在 1–30 之间');
   const ids = new Set<string>();
   const checkId = (id: unknown) => { if (typeof id !== 'string' || !id || id.length > 100 || ids.has(id)) throw new Error('卡池或选项的 ID 无效或重复'); ids.add(id); return id; };
   const pools = v.pools.map(p => {
@@ -239,7 +264,7 @@ export function validateConfig(value: unknown): Config {
   const audio = validateAudioSettings(v.audio), speech = validateSpeechSettings(v.speech);
   const poolIds = new Set(pools.map(pool => pool.id));
   const penaltyPools = v.version < 9 ? [] : validatePenaltyPools(v.penaltyPools, poolIds);
-  const config = { version: 9 as const, pools, penaltyPools, theme, roles, audio, speech };
+  const config = { version: 10 as const, pools, penaltyPools, theme, roles, audio, speech };
   if (v.version === 1) return upgradeConfig({ ...config, board: defaultBoard(pools) }, v.version);
   const b=v.board;
   if (!b || !Array.isArray(b.pools) || b.pools.length !== pools.length || !b.specials || !b.icons) throw new Error('飞行棋配置不完整');
@@ -261,6 +286,58 @@ export function validateConfig(value: unknown): Config {
 }
 
 const builtInConfig = validateConfig(defaultPreset);
+
+const [earlierPresetSnapshots, previousPresetSnapshots] = (() => {
+  const pools = suggestedPools();
+  const board = defaultBoard(pools);
+  board.pools.forEach(rule => { rule.enabled = rule.poolId !== penaltyPoolId; });
+  const fourPoolPreset = validateConfig({ version: 8, pools, board });
+  const sixPoolPreset = structuredClone(builtInConfig);
+  // The previous six-pool presets shared the current card IDs and text.
+  for (const pool of sixPoolPreset.pools) {
+    for (const card of pool.options) {
+      delete card.materialDraw;
+      if (card.id === 'penalty-medium-10' || card.id === 'penalty-heavy-09') {
+        card.materials = card.materials?.filter(path => path !== 'roleplay.animal_commands.cat');
+      }
+    }
+  }
+  const previousSnapshots = new Set([JSON.stringify(sixPoolPreset)]);
+  const penaltyIds = new Set(sixPoolPreset.penaltyPools.map(rule => rule.poolId));
+  for (const rule of sixPoolPreset.board.pools) {
+    if (penaltyIds.has(rule.poolId)) rule.weight = 3;
+  }
+  for (const pool of sixPoolPreset.pools) {
+    for (const card of pool.options) delete card.materials;
+  }
+  const earlierSnapshots = new Set([JSON.stringify(fourPoolPreset), JSON.stringify(sixPoolPreset)]);
+  const previousBindings = new Map([
+    ['preset-training-v7-4', ['service_tasks.light', 'titles.light']],
+    ['preset-training-v7-22', ['titles.light']],
+    ['penalty-medium-14', ['copy_lines.medium']],
+  ]);
+  for (const pool of sixPoolPreset.pools) {
+    for (const card of pool.options) {
+      const paths = previousBindings.get(card.id);
+      if (paths) card.materials = paths;
+    }
+  }
+  previousSnapshots.add(JSON.stringify(validateConfig(sixPoolPreset)));
+  return [earlierSnapshots, previousSnapshots] as const;
+})();
+
+export function startupConfig(saved: string | null): Config {
+  if (!saved) return defaults();
+  try {
+    const value = JSON.parse(saved);
+    const config = validateConfig(value);
+    const snapshot = JSON.stringify(config);
+    if (previousPresetSnapshots.has(snapshot) || (value.version < 10 && earlierPresetSnapshots.has(snapshot))) return defaults();
+    return config;
+  } catch {
+    return defaults();
+  }
+}
 
 export function weightedPick<T extends {weight:number}>(entries: T[], random = Math.random): T | null {
   const eligible=entries.filter(e=>e.weight>0);

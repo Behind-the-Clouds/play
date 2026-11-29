@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "pools": [
     {
       "id": "preset-sensory-play",
@@ -895,6 +895,9 @@
             "双手背后",
             "必须保持安静",
             "结束后轻声致谢"
+          ],
+          "materials": [
+            "pose_display.light"
           ]
         },
         {
@@ -927,6 +930,10 @@
             "同时蒙眼",
             "必须用指定称呼请示",
             "完成后保持姿势等待"
+          ],
+          "materials": [
+            "simple_commands.light",
+            "titles.light"
           ]
         },
         {
@@ -991,6 +998,10 @@
             "同时蒙眼",
             "必须用指定称呼请示",
             "结束后起身致谢"
+          ],
+          "materials": [
+            "service_tasks.light",
+            "titles.light"
           ]
         },
         {
@@ -1007,7 +1018,18 @@
             "跪姿接受",
             "重复时使用指定称呼",
             "结束后转为赞美"
-          ]
+          ],
+          "materials": [
+            "humiliation_phrases.light",
+            "praise_aftercare.light",
+            "titles.light"
+          ],
+          "materialDraw": {
+            "mode": "each",
+            "counts": {
+              "humiliation_phrases.light": 3
+            }
+          }
         },
         {
           "id": "penalty-light-09",
@@ -1039,6 +1061,10 @@
             "跪姿完成",
             "必须使用指定称呼",
             "说完后等待评价"
+          ],
+          "materials": [
+            "third_person_templates",
+            "titles.light"
           ]
         },
         {
@@ -1055,6 +1081,9 @@
             "同时蒙眼",
             "必须用指定称呼请示",
             "结束后蹭腿或点头示好"
+          ],
+          "materials": [
+            "titles.light"
           ]
         },
         {
@@ -1103,6 +1132,10 @@
             "跪姿书写",
             "朗读时使用指定称呼",
             "写完双手呈上"
+          ],
+          "materials": [
+            "reflection_templates.light",
+            "titles.light"
           ]
         },
         {
@@ -1119,6 +1152,10 @@
             "跪姿聆听",
             "回应时使用指定称呼",
             "结束后亲吻手背"
+          ],
+          "materials": [
+            "praise_aftercare.light",
+            "titles.light"
           ]
         }
       ]
@@ -1142,6 +1179,9 @@
             "跪姿完成",
             "加入轻柔温度刺激",
             "结束后正式致谢"
+          ],
+          "materials": [
+            "pose_display.medium"
           ]
         },
         {
@@ -1159,6 +1199,10 @@
             "同时戴口塞",
             "必须用指定称呼请示每一步",
             "全程跪爬完成"
+          ],
+          "materials": [
+            "pose_display.medium",
+            "titles.medium"
           ]
         },
         {
@@ -1176,6 +1220,9 @@
             "同时戴口塞",
             "夹子数量增加",
             "期间必须保持静止"
+          ],
+          "materials": [
+            "praise_aftercare.medium"
           ]
         },
         {
@@ -1244,6 +1291,10 @@
             "全程使用指定称呼",
             "执行时噤声",
             "报告后保持姿势等待评价"
+          ],
+          "materials": [
+            "service_tasks.medium",
+            "titles.medium"
           ]
         },
         {
@@ -1261,6 +1312,11 @@
             "同时蒙眼",
             "每句后必须重复",
             "使用指定称呼回应"
+          ],
+          "materials": [
+            "humiliation_phrases.medium",
+            "praise_aftercare.medium",
+            "titles.medium"
           ]
         },
         {
@@ -1278,6 +1334,10 @@
             "同时被束缚",
             "禁止使用「我」自称",
             "服务时保持完全沉默"
+          ],
+          "materials": [
+            "service_tasks.medium",
+            "titles.medium"
           ]
         },
         {
@@ -1295,7 +1355,15 @@
             "禁止使用人类语言",
             "必须四肢着地",
             "完成后蹭腿示好"
-          ]
+          ],
+          "materials": [
+            "roleplay.animal_commands.dog",
+            "roleplay.animal_commands.cat",
+            "roleplay.animal_commands.generic"
+          ],
+          "materialDraw": {
+            "mode": "one"
+          }
         },
         {
           "id": "penalty-medium-11",
@@ -1312,6 +1380,10 @@
             "回应必须使用指定称呼",
             "训诫后亲吻手背",
             "全程保持跪姿"
+          ],
+          "materials": [
+            "praise_aftercare.medium",
+            "titles.medium"
           ]
         },
         {
@@ -1329,6 +1401,9 @@
             "双手被束缚",
             "必须报出感受",
             "滴水不得擦拭"
+          ],
+          "materials": [
+            "pose_display.medium"
           ]
         },
         {
@@ -1363,6 +1438,9 @@
             "抄写时噤声",
             "每页呈上请检",
             "错字整页重抄"
+          ],
+          "materials": [
+            "copy_lines.medium"
           ]
         },
         {
@@ -1414,6 +1492,9 @@
             "同时戴口塞",
             "双手背后",
             "被触碰时不得反应"
+          ],
+          "materials": [
+            "praise_aftercare.medium"
           ]
         },
         {
@@ -1454,6 +1535,9 @@
             "必须跪姿或指定高要求姿势",
             "期间完全禁止主动发声",
             "结束后正式跪谢并请求评价"
+          ],
+          "materials": [
+            "pose_display.heavy"
           ]
         },
         {
@@ -1471,6 +1555,9 @@
             "全程禁止直立行走",
             "指令失败则加一次轻拍",
             "全部完成后亲吻脚背致谢"
+          ],
+          "materials": [
+            "titles.heavy"
           ]
         },
         {
@@ -1488,6 +1575,9 @@
             "双手被束缚",
             "夹子数量与拍打同步增加",
             "期间必须报数感受"
+          ],
+          "materials": [
+            "praise_aftercare.heavy"
           ]
         },
         {
@@ -1505,6 +1595,9 @@
             "双手被束缚",
             "必须噤声只许报数与指定称呼",
             "每组结束后说谢谢并请求下一组"
+          ],
+          "materials": [
+            "titles.heavy"
           ]
         },
         {
@@ -1539,6 +1632,9 @@
             "必须完全噤声只许报数与谢谢",
             "打完后保持姿势请求评价",
             "评价前不得起身"
+          ],
+          "materials": [
+            "titles.heavy"
           ]
         },
         {
@@ -1556,6 +1652,10 @@
             "执行中完全噤声",
             "报告必须复述任务要点",
             "评价后亲吻脚背并等待下一步指令"
+          ],
+          "materials": [
+            "service_tasks.heavy",
+            "titles.heavy"
           ]
         },
         {
@@ -1573,6 +1673,11 @@
             "禁止使用「我」与任何正常自称",
             "每句羞辱后必须重复并致谢",
             "服务时保持绝对静止与沉默"
+          ],
+          "materials": [
+            "humiliation_phrases.heavy",
+            "praise_aftercare.heavy",
+            "service_tasks.heavy"
           ]
         },
         {
@@ -1590,7 +1695,15 @@
             "必须用声音或动作示好",
             "指令失败则加轻拍",
             "全部完成后长时间蹭腿并等待抚摸"
-          ]
+          ],
+          "materials": [
+            "roleplay.animal_commands.dog",
+            "roleplay.animal_commands.cat",
+            "roleplay.animal_commands.generic"
+          ],
+          "materialDraw": {
+            "mode": "one"
+          }
         },
         {
           "id": "penalty-heavy-10",
@@ -1607,6 +1720,9 @@
             "禁止求饶与求释放",
             "每轮结束后必须用指定称呼请求下一轮",
             "最终释放前需正式恳求"
+          ],
+          "materials": [
+            "titles.heavy"
           ]
         },
         {
@@ -1658,6 +1774,10 @@
             "必须先复述问题再回答",
             "全程禁止求情",
             "全部通过后正式跪谢"
+          ],
+          "materials": [
+            "roleplay.interrogation_questions.heavy",
+            "titles.heavy"
           ]
         },
         {
@@ -1692,7 +1812,14 @@
             "每完成一部分必须呈上请检",
             "错字或态度不佳整段重抄",
             "全部通过后朗读并请求原谅"
-          ]
+          ],
+          "materials": [
+            "copy_lines.heavy",
+            "reflection_templates.heavy"
+          ],
+          "materialDraw": {
+            "mode": "one"
+          }
         },
         {
           "id": "penalty-heavy-16",
@@ -1709,6 +1836,10 @@
             "必须用指定称呼请求每一次",
             "释放后保持姿势不得瘫软",
             "全部结束后正式致谢并确认状态"
+          ],
+          "materials": [
+            "praise_aftercare.heavy",
+            "titles.heavy"
           ]
         },
         {
@@ -1726,6 +1857,9 @@
             "必须保持跪姿或指定姿势",
             "被触碰时不得有任何反应",
             "结束后主动亲吻并请求原谅与评价"
+          ],
+          "materials": [
+            "pose_display.heavy"
           ]
         },
         {
@@ -1743,6 +1877,11 @@
             "认错与请求必须使用指定称呼",
             "驯服过程加入拍打或夹子",
             "最终完全服从后长时间保持姿势等待批准起身"
+          ],
+          "materials": [
+            "roleplay.brat_tamer.defiance_examples",
+            "roleplay.brat_tamer.tame_responses",
+            "titles.heavy"
           ]
         },
         {
@@ -1821,19 +1960,19 @@
         "poolId": "preset-penalty-light",
         "icon": "ph:bell",
         "enabled": false,
-        "weight": 3
+        "weight": 2
       },
       {
         "poolId": "preset-penalty-medium",
         "icon": "ph:bell",
         "enabled": false,
-        "weight": 3
+        "weight": 2
       },
       {
         "poolId": "preset-penalty-heavy",
         "icon": "ph:bell",
         "enabled": false,
-        "weight": 3
+        "weight": 2
       }
     ],
     "specials": {

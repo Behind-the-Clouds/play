@@ -5,6 +5,7 @@ import { builtinIcon } from './iconData';
 import { spokenDraw, type DrawStage } from './drawStages';
 import { isChallengePool } from './presetPools';
 import { DICE_ROLL_MS, BOARD_STEP_MS, useGentleBoardFollow } from './motion';
+import { ResultCountdown } from './ResultCountdown';
 
 export type DrawPhase = 'shuffling' | 'revealing' | 'revealed';
 export type BoardPhase = 'idle' | 'rolling' | 'paused' | 'moving' | 'resting' | 'landing' | 'drawing' | 'encounter';
@@ -21,17 +22,19 @@ function DrawResult({ state }: { state?: DrawState }) {
   const candidates = stage?.candidates ?? [];
   const reel = Array.from({ length: 12 }, (_, i) => candidates[i % candidates.length] ?? '等待揭晓');
   const announced = phase === 'shuffling' ? `正在抽取${stage?.label}` : stage ? `${stage.label}，${stage.value}` : '';
+  const durationSeconds = stage?.durationSeconds ?? completed.find(item => item.durationSeconds !== undefined)?.durationSeconds;
   return <>
-    {completed.length > 0 && <dl className="completed-draw">{completed.map(item => <div key={item.kind}>
+    {completed.length > 0 && <dl className="completed-draw">{completed.map(item => <div key={item.id} className={item.kind === 'material' ? 'completed-material' : undefined}>
       <dt>{item.label}</dt><dd>{item.value}</dd>
     </div>)}</dl>}
     {stage && <p className="draw-stage-label">{stage.label}</p>}
-    <div className="reel-window" key={stage?.kind ?? 'waiting'}>
+    <div className="reel-window" key={stage?.id ?? 'waiting'}>
       {phase === 'shuffling'
         ? <div className="option-reel" aria-hidden="true">{reel.map((line,i) => <span key={i}>{line}</span>)}</div>
         : <div className={`card-result ${stage ? 'revealed' : ''}`} key={!stage ? 'waiting' : stage.value}>{stage?.value ?? '等待揭晓'}</div>}
     </div>
     <span className="sr-only" role="status">{announced}</span>
+    {phase === 'revealed' && durationSeconds !== undefined && <ResultCountdown durationSeconds={durationSeconds}/>}
   </>;
 }
 

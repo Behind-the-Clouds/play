@@ -10,8 +10,8 @@ import { roleNameLimit } from './roles';
 
 export type SettingsTab = 'cards' | 'board' | 'theme' | 'audio';
 
-export function ConfigEditor({draft,setDraft,tab,setTab,onSave,onClose,onImport,onExport,onTemplate,onClearHistory,notice,sound}: {
-  draft:Config;setDraft:Dispatch<SetStateAction<Config|null>>;tab:SettingsTab;setTab:(tab:SettingsTab)=>void;onSave:()=>void;onClose:()=>void;onImport:(file?:File)=>Promise<void>;onExport:()=>void;onTemplate:()=>void;onClearHistory:()=>void;notice:string;sound:ReturnType<typeof useGameAudio>;
+export function ConfigEditor({draft,setDraft,tab,setTab,onSave,onClose,onImport,onExport,onTemplate,onLoadPreset,onClearHistory,notice,sound}: {
+  draft:Config;setDraft:Dispatch<SetStateAction<Config|null>>;tab:SettingsTab;setTab:(tab:SettingsTab)=>void;onSave:()=>void;onClose:()=>void;onImport:(file?:File)=>Promise<void>;onExport:()=>void;onTemplate:()=>void;onLoadPreset:()=>void;onClearHistory:()=>void;notice:string;sound:ReturnType<typeof useGameAudio>;
 }) {
   const file=useRef<HTMLInputElement>(null);
   const updatePool=(id:string,change:(pool:Pool)=>Pool)=>setDraft({...draft,pools:draft.pools.map(p=>p.id===id?change(p):p)});
@@ -67,7 +67,7 @@ export function ConfigEditor({draft,setDraft,tab,setTab,onSave,onClose,onImport,
       </fieldset>
       <p className="editor-note">关闭选项可暂时停抽，删除则会移除卡片。权重决定卡池内的相对概率，0 不参与抽取。飞行棋用哪些卡池，可在「飞行棋设置」指定。</p>
       <ConfigGuide onTemplate={onTemplate}/>
-      {recommendations !== draft && <button className="outline add-presets" type="button" onClick={()=>setDraft(recommendations)}>加入推荐卡池</button>}
+      {recommendations !== draft && <button className="outline add-presets" type="button" onClick={()=>setDraft(recommendations)}>补充缺少的推荐卡池</button>}
       <div className="edit-pools">{draft.pools.map(p=><details className="edit-pool" key={p.id}>
         <summary className="pool-summary"><strong>{p.name}</strong><small>{p.options.length} 张卡</small></summary>
         <div className="pool-head"><label>卡池名称<input value={p.name} maxLength={80} onChange={e=>updatePool(p.id,x=>({...x,name:e.target.value}))}/></label><button disabled={draft.pools.length===1} onClick={()=>replacePools(draft.pools.filter(x=>x.id!==p.id))}>删除卡池</button></div>
@@ -89,7 +89,16 @@ export function ConfigEditor({draft,setDraft,tab,setTab,onSave,onClose,onImport,
       <div className="decor-icons">{([['start','起点'],['finish','终点'],['player','棋子']] as const).map(([key,label])=><div className="board-rule" key={key}><label className="decor-label">{label}</label><IconField label={label} value={draft.board.icons[key]} onChange={icon=>updateBoard({...draft.board,icons:{...draft.board.icons,[key]:icon}})}/></div>)}</div>
       {!total&&<p className="field-error">当前没有可生成的格子，开始新棋局前请至少启用一种有效格子。</p>}
     </div>}
-    <details className="config-data-actions"><summary>备份与记录</summary><div><button className="outline" onClick={onExport}>导出 JSON</button><button className="outline" onClick={()=>file.current?.click()}>导入 JSON</button><input ref={file} type="file" accept="application/json,.json" hidden onChange={e=>{void onImport(e.target.files?.[0]);e.target.value='';}}/><button className="text-button" onClick={onClearHistory}>清除去重记录</button></div></details>
+    <details className="config-data-actions">
+      <summary>备份与记录</summary>
+      <div>
+        <button className="outline" onClick={onExport}>导出 JSON</button>
+        <button className="outline" onClick={()=>file.current?.click()}>导入 JSON</button>
+        <input ref={file} type="file" accept="application/json,.json" hidden onChange={e=>{void onImport(e.target.files?.[0]);e.target.value='';}}/>
+        <button className="outline" onClick={onLoadPreset}>恢复内置预设</button>
+        <button className="text-button" onClick={onClearHistory}>清除去重记录</button>
+      </div>
+    </details>
     <div className="modal-footer"><button className="text-button" onClick={onClose}>取消</button><button className="gold-button" onClick={onSave}>保存配置</button></div>{notice&&<p className="modal-notice" role="status">{notice}</p>}
   </section></div>;
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
-import { type Config, type Pool, availablePenaltyPools, boardPoolRules, cellLabels, defaults, draw, hasOptions, isPenaltyPool, makeBoard, planMove, validateConfig, weightedPick } from './engine';
+import { type Config, type Pool, availablePenaltyPools, boardPoolRules, cellLabels, defaults, draw, hasOptions, isPenaltyPool, makeBoard, planMove, startupConfig, validateConfig, weightedPick } from './engine';
 import { BoardView, DrawCard, EncounterDialog, drawInProgress, type Board, type BoardPhase, type CardDraw, type DrawState, type Encounter, type PenaltyDraw, type ResultReader } from './GameViews';
 import { DICE_ROLL_MS, DICE_PAUSE_MS, BONUS_PAUSE_MS, animateWalk, useAnimationWait, useReducedMotion } from './motion';
 import { ConfigEditor, type SettingsTab } from './ConfigEditor';
@@ -17,7 +17,7 @@ import './themes.css';
 type Histories=Record<string,string[]>;
 type Screen='home'|'pools'|'draw'|'board-setup'|'board';
 const CONFIG_KEY='night-v1-config',HISTORY_KEY='night-v1-history';
-function readConfig():Config {try{const s=localStorage.getItem(CONFIG_KEY);return s?validateConfig(JSON.parse(s)):defaults();}catch{return defaults();}}
+function readConfig():Config {try{return startupConfig(localStorage.getItem(CONFIG_KEY));}catch{return defaults();}}
 function readHistory():Histories {try{const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'{}');if(!h||typeof h!=='object'||Array.isArray(h))return {};return Object.fromEntries(Object.entries(h).filter(([,v])=>Array.isArray(v)).map(([k,v])=>[k,(v as unknown[]).filter((x):x is string=>typeof x==='string').slice(0,3)]));}catch{return {};}}
 const newBoard=(length:number,source:Config):Board=>{const config=structuredClone(source);return {config,length,cells:makeBoard(length,config),position:0,turns:0,dice:null,message:'等待掷骰',event:null,log:[]};};
 const describeDraw = (stages: DrawStage[]) => stages.map(stage => stage.kind === 'content' ? stage.value : `${stage.label} ${stage.value}`).join(' · ');
@@ -116,6 +116,7 @@ function App(){
   function back(){if(busy)return;sound.stopSpeech();setNotice('');setScreen(screen==='draw'?'pools':screen==='board'?'board-setup':'home');}
   function openSettings(){sound.stopSpeech();setSettingsTab(isBoard?'board':'cards');setNotice('');setDraft(structuredClone(config));}
   function closeSettings(){sound.stopSpeech();setDraft(null);}
+  function loadPreset(){sound.stopSpeech();setDraft(defaults());setNotice('内置预设已载入，点「保存配置」生效。');}
   function save(){if(!draft)return;try{
     const valid=validateConfig(draft);localStorage.setItem(CONFIG_KEY,JSON.stringify(valid));setConfig(valid);
     setBoard(b=>b?{...b,config:{...b.config,board:{...b.config.board,showLabels:valid.board.showLabels}}}:b);
@@ -179,7 +180,7 @@ function App(){
         {screen==='board'&&board&&<BoardView board={board} phase={boardPhase} onRoll={()=>void roll()} onNew={()=>setScreen('board-setup')}/>}
       </main>
     </div>
-    {draft&&<ConfigEditor draft={draft} setDraft={setDraft} tab={settingsTab} setTab={tab=>{sound.stopSpeech();setSettingsTab(tab);}} onSave={save} onClose={closeSettings} onImport={importConfig} onExport={()=>downloadConfig(config,'夜航-配置.json')} onTemplate={()=>downloadConfig(defaults(),'夜航-配置模板.json')} onClearHistory={()=>{historyRef.current={};setHistory({});setNotice('近期抽取记录已清除。');}} notice={notice} sound={sound}/>}
+    {draft&&<ConfigEditor draft={draft} setDraft={setDraft} tab={settingsTab} setTab={tab=>{sound.stopSpeech();setSettingsTab(tab);}} onSave={save} onClose={closeSettings} onImport={importConfig} onExport={()=>downloadConfig(config,'夜航-配置.json')} onTemplate={()=>downloadConfig(defaults(),'夜航-配置模板.json')} onLoadPreset={loadPreset} onClearHistory={()=>{historyRef.current={};setHistory({});setNotice('近期抽取记录已清除。');}} notice={notice} sound={sound}/>}
     {encounter&&<EncounterDialog encounter={encounter} onClose={closeEncounter} onPenalty={boardPenaltyPools.length > 0 ? ()=>void drawEncounterPenalty() : undefined} isPenaltyPool={encounterIsPenalty} reader={reader}/>}
   </div>;
 }

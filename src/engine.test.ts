@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { availablePenaltyPools, defaultBoard, defaults, draw, makeBoard, move, planMove, validateConfig, boardEntries, boardPoolRules, syncBoard, weightedPick, validIcon, withRecommendedPools, type Cell } from './engine';
+import { availablePenaltyPools, defaultBoard, defaults, draw, makeBoard, move, planMove, startupConfig, validateConfig, boardEntries, boardPoolRules, syncBoard, weightedPick, validIcon, withRecommendedPools, type Cell } from './engine';
 import { legacyAdultPools } from './legacyPresetPools';
 import { penaltyPoolId, suggestedPools } from './presetPools';
 import defaultPreset from './presets/default.json';
@@ -49,7 +49,7 @@ describe('custom board settings',()=>{
  it('migrates v1 without changing card and option identities',()=>{
   const old={version:1,pools:defaults().pools.slice(0,2).map(pool=>({...pool,options:pool.options.map(({id,text,weight,enabled})=>({id,text,weight,enabled}))}))};
   const updated=validateConfig(old);
-  expect(updated.version).toBe(9);expect(updated.pools).toEqual(old.pools);
+  expect(updated.version).toBe(10);expect(updated.pools).toEqual(old.pools);
   expect(updated.penaltyPools).toEqual([]);
   expect(updated.board.pools.map(p=>p.enabled)).toEqual([true,true]);
  });
@@ -119,7 +119,7 @@ describe('board display preferences',()=>{
 describe('board migration',()=>{
  it('removes retired rules and the map decoration while preserving custom pool settings',()=>{
   const old=JSON.parse(JSON.stringify(defaults()));old.version=2;old.board.specials.coin={icon:'ph:coins',weight:9,enabled:true};old.board.icons.map='ph:compass';old.board.pools[0].weight=7;
-  const c=validateConfig(old);expect(c.version).toBe(9);expect(c.board.pools[0].weight).toBe(7);expect(c.pools).toEqual(old.pools);
+  const c=validateConfig(old);expect(c.version).toBe(10);expect(c.board.pools[0].weight).toBe(7);expect(c.pools).toEqual(old.pools);
   expect(Object.keys(c.board.specials)).toEqual(['chance','forward','backward']);expect(Object.keys(c.board.icons)).toEqual(['start','finish','player']);
   expect(makeBoard(50,c).every(cell=>['pool','chance','forward','backward'].includes(cell.type))).toBe(true);
  });
@@ -266,6 +266,41 @@ describe('challenge consequences', () => {
   expect(validateConfig(config).pools[0].options[0].penaltyTrigger).toBe('被动方说出禁词。');
   config.pools[0].options[0].penaltyTrigger = '违'.repeat(201);
   expect(() => validateConfig(config)).toThrow(/惩罚触发条件/);
+ });
+});
+
+describe('automatic preset loading', () => {
+ it('loads the new preset for first visits and untouched earlier defaults', () => {
+  expect(startupConfig(null)).toEqual(defaults());
+  expect(startupConfig('broken config')).toEqual(defaults());
+  const pools = suggestedPools();
+  const board = defaultBoard(pools);
+  board.pools.forEach(rule => { rule.enabled = rule.poolId !== penaltyPoolId; });
+  expect(startupConfig(JSON.stringify({ version: 8, pools, board }))).toEqual(defaults());
+
+  const old = defaults();
+  old.pools.forEach(pool => pool.options.forEach(card => {
+    delete card.materialDraw;
+    if (card.id === 'penalty-medium-10' || card.id === 'penalty-heavy-09') {
+      card.materials = card.materials?.filter(path => path !== 'roleplay.animal_commands.cat');
+    }
+  }));
+  expect(startupConfig(JSON.stringify(old))).toEqual(defaults());
+  old.board.pools.forEach(rule => { if (old.penaltyPools.some(item => item.poolId === rule.poolId)) rule.weight = 3; });
+  old.pools.forEach(pool => pool.options.forEach(card => { delete card.materials; }));
+  expect(startupConfig(JSON.stringify({ ...old, version: 9 }))).toEqual(defaults());
+  expect(startupConfig(JSON.stringify(old))).toEqual(old);
+
+  old.roles.active = '队长';
+  expect(startupConfig(JSON.stringify({ ...old, version: 9 }))).toEqual(old);
+
+  old.roles.active = '';
+  old.pools[1].options.find(card => card.id === 'preset-training-v7-4')!.materials = ['service_tasks.light', 'titles.light'];
+  old.pools[1].options.find(card => card.id === 'preset-training-v7-22')!.materials = ['titles.light'];
+  old.pools[4].options.find(card => card.id === 'penalty-medium-14')!.materials = ['copy_lines.medium'];
+  expect(startupConfig(JSON.stringify(old))).toEqual(defaults());
+  old.pools[1].options[0].weight = 2;
+  expect(startupConfig(JSON.stringify(old))).toEqual(old);
  });
 });
 
